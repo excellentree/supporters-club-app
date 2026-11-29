@@ -1589,6 +1589,7 @@ function loadProducts(){
 
   }
   /* 商品名検索 */
+
 const searchWord = document
   .getElementById("productSearch")
   .value
@@ -1596,12 +1597,24 @@ const searchWord = document
   .toLowerCase();
 
 if(searchWord){
-  data = data.filter(p =>
-    String(p.name || "")
-      .toLowerCase()
-      .includes(searchWord)
-  );
+  data = data.filter(p => {
+    const searchTargets = [
+      p.name,
+      p.version,
+      p.model,
+      p.country,
+      p.country_or_club,
+      p.region
+    ];
+
+    return searchTargets.some(value =>
+      String(value || "")
+        .toLowerCase()
+        .includes(searchWord)
+    );
+  });
 }
+
 /* MODEL順に並べる */
 data.sort((a,b)=>{
   const isAll = currentMain === "";
@@ -2155,13 +2168,25 @@ updateHeaderCartBadge();
    スタート
 ========================= */
 
+// URLから検索キーワードを取得
+const urlParams = new URLSearchParams(
+  window.location.search
+);
+
+const initialSearch = urlParams.get("search") || "";
+
+document.getElementById("productSearch").value =
+  initialSearch;
+
+// 初期化
 init();
-  document
+
+document
   .getElementById("productSearch")
   .addEventListener("input", function(){
     currentPage = 1;
     loadProducts();
-  });
+});
 loadTransferNews();
   /* =========================
    スライドメニュー
