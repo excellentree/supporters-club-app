@@ -291,8 +291,6 @@ header{
 
 /* =========================
    特集詳細
-   メイン画像は表示せず
-   その他の画像だけ表示
 ========================= */
 
 .detail{
@@ -310,6 +308,7 @@ header{
   display:flex;
   justify-content:space-between;
   align-items:center;
+  gap:12px;
   border-bottom:1px solid #4b4030;
   padding-bottom:15px;
   margin-bottom:25px;
@@ -321,11 +320,34 @@ header{
   letter-spacing:3px;
 }
 
+.detail-actions{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+
+.related-products{
+  display:inline-block;
+  border:1px solid #8d7449;
+  color:#c9a96e;
+  padding:8px 15px;
+  font-size:11px;
+  letter-spacing:1px;
+  transition:.2s;
+  white-space:nowrap;
+}
+
+.related-products:hover{
+  background:#c9a96e;
+  color:#101010;
+}
+
 .close-detail{
   border:1px solid #555;
   background:#222;
   color:#ddd;
   padding:8px 15px;
+  white-space:nowrap;
 }
 
 /* 画像一覧 */
@@ -422,6 +444,16 @@ footer{
     padding:15px;
   }
 
+  .detail-top{
+    align-items:flex-start;
+    flex-direction:column;
+  }
+
+  .detail-actions{
+    width:100%;
+    justify-content:space-between;
+  }
+
   .detail-gallery{
     grid-template-columns:repeat(2,minmax(0,1fr));
   }
@@ -468,7 +500,20 @@ footer{
 
   <div class="detail-top">
     <div class="detail-label">SPECIAL COLLECTION</div>
-    <button id="closeDetail" class="close-detail">閉じる ×</button>
+
+    <div class="detail-actions">
+      <a
+        id="relatedProducts"
+        class="related-products"
+        href="index.html"
+      >
+        関連商品を見る
+      </a>
+
+      <button id="closeDetail" class="close-detail">
+        閉じる ×
+      </button>
+    </div>
   </div>
 
   <div id="detailStatus" class="status"></div>
@@ -654,10 +699,8 @@ function updateSlider(){
       "far-next"
     );
 
-    // 現在位置からの距離を計算
     let offset = index - currentIndex;
 
-    // 端から端への移動も自然につなぐ
     if(offset > total / 2){
       offset -= total;
     }
@@ -729,6 +772,15 @@ async function openFeature(feature){
 
   detail.classList.add("show");
 
+  // 関連商品へのリンクを設定
+  const relatedProducts = $("relatedProducts");
+
+  const searchKeyword =
+    feature.productSearch || feature.title || "";
+
+  relatedProducts.href =
+    "index.html?search=" + encodeURIComponent(searchKeyword);
+
   $("detailStatus").textContent =
     "特集を読み込んでいます...";
 
@@ -746,13 +798,10 @@ async function openFeature(feature){
 
     const data = await response.json();
 
-    // Workerの/public-featureはdata.objectsに画像一覧を返す
     const images = data.objects || [];
 
     $("detailStatus").textContent = "";
 
-    // メイン画像・タイトル・説明は表示しない
-    // その他の画像だけ表示する
     images.forEach(image => {
       const src = image.url || imageUrl(image.key);
 
@@ -767,7 +816,6 @@ async function openFeature(feature){
       $("detailGallery").append(img);
     });
 
-    // 画像一覧の位置までスクロール
     requestAnimationFrame(() => {
       $("detailGallery").scrollIntoView({
         behavior:"smooth",
