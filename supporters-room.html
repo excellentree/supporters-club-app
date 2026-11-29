@@ -86,7 +86,9 @@ header{
   margin:25px auto;
 }
 
-/* 特集スライダー */
+/* =========================
+   Cover Flow スライダー
+========================= */
 
 .slider-section{
   padding:15px 0 45px;
@@ -101,47 +103,109 @@ header{
 }
 
 .track{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:18px;
-  padding:25px 0;
-  perspective:1000px;
+  position:relative;
+  height:760px;
+  padding:0;
+  perspective:1400px;
+  transform-style:preserve-3d;
   touch-action:pan-y;
 }
 
 .feature-card{
-  position:relative;
-  flex:0 0 58%;
+  position:absolute;
+  top:50%;
+  left:50%;
+  width:58%;
   max-width:430px;
   min-width:0;
+
   background:#191919;
   border:1px solid #4a4030;
   padding:10px;
   border-radius:3px;
-  opacity:.55;
-  transform:scale(.78);
+
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+
+  transform:translate(-50%,-50%) scale(.55);
+
   transition:
-    transform .35s ease,
-    opacity .35s ease,
-    border-color .35s ease;
+    transform .45s ease,
+    opacity .45s ease,
+    border-color .45s ease,
+    visibility .45s ease;
+
   cursor:pointer;
   overflow:hidden;
+  transform-style:preserve-3d;
 }
+
+/* 中央 */
 
 .feature-card.active{
   opacity:1;
-  transform:scale(1);
+  visibility:visible;
+  pointer-events:auto;
+  transform:translate(-50%,-50%) scale(1);
   border-color:#c9a96e;
+  z-index:5;
+}
+
+/* 左隣 */
+
+.feature-card.prev{
+  opacity:.72;
+  visibility:visible;
+  pointer-events:auto;
+  transform:
+    translate(-50%,-50%)
+    translateX(-72%)
+    rotateY(45deg)
+    scale(.72);
+  z-index:4;
+}
+
+/* 右隣 */
+
+.feature-card.next{
+  opacity:.72;
+  visibility:visible;
+  pointer-events:auto;
+  transform:
+    translate(-50%,-50%)
+    translateX(72%)
+    rotateY(-45deg)
+    scale(.72);
+  z-index:4;
+}
+
+/* 左のさらに隣 */
+
+.feature-card.far-prev{
+  opacity:.35;
+  visibility:visible;
+  pointer-events:auto;
+  transform:
+    translate(-50%,-50%)
+    translateX(-145%)
+    rotateY(55deg)
+    scale(.55);
   z-index:2;
 }
 
-.feature-card.prev{
-  transform:scale(.78) rotateY(12deg);
-}
+/* 右のさらに隣 */
 
-.feature-card.next{
-  transform:scale(.78) rotateY(-12deg);
+.feature-card.far-next{
+  opacity:.35;
+  visibility:visible;
+  pointer-events:auto;
+  transform:
+    translate(-50%,-50%)
+    translateX(145%)
+    rotateY(-55deg)
+    scale(.55);
+  z-index:2;
 }
 
 .cover{
@@ -225,7 +289,11 @@ header{
   background:#c9a96e;
 }
 
-/* 特集詳細 */
+/* =========================
+   特集詳細
+   メイン画像は表示せず
+   その他の画像だけ表示
+========================= */
 
 .detail{
   display:none;
@@ -260,13 +328,13 @@ header{
   padding:8px 15px;
 }
 
-/* その他の画像一覧 */
+/* 画像一覧 */
 
 .detail-gallery{
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
   gap:10px;
-  margin-top:30px;
+  margin-top:0;
 }
 
 .detail-gallery img{
@@ -302,19 +370,48 @@ footer{
   letter-spacing:2px;
 }
 
+/* スマートフォン */
+
 @media(max-width:650px){
   .track{
-    gap:10px;
+    height:570px;
   }
 
   .feature-card{
-    flex-basis:68%;
+    width:68%;
     padding:7px;
   }
 
-  .feature-card.prev,
+  .feature-card.prev{
+    transform:
+      translate(-50%,-50%)
+      translateX(-68%)
+      rotateY(45deg)
+      scale(.72);
+  }
+
   .feature-card.next{
-    transform:scale(.78);
+    transform:
+      translate(-50%,-50%)
+      translateX(68%)
+      rotateY(-45deg)
+      scale(.72);
+  }
+
+  .feature-card.far-prev{
+    transform:
+      translate(-50%,-50%)
+      translateX(-128%)
+      rotateY(55deg)
+      scale(.55);
+  }
+
+  .feature-card.far-next{
+    transform:
+      translate(-50%,-50%)
+      translateX(128%)
+      rotateY(-55deg)
+      scale(.55);
   }
 
   .card-info{
@@ -351,6 +448,7 @@ footer{
 
 <section class="slider-section">
   <div class="slider">
+
     <div id="track" class="track">
       <div class="status">特集を読み込んでいます...</div>
     </div>
@@ -360,10 +458,12 @@ footer{
       <div id="dots" class="dots"></div>
       <button id="next" class="arrow" aria-label="次の特集">›</button>
     </div>
+
   </div>
 </section>
 
-<!-- 特集詳細：メイン画像・タイトル・説明は表示しない -->
+<!-- 詳細：画像一覧だけ表示 -->
+
 <section id="detail" class="detail">
 
   <div class="detail-top">
@@ -373,7 +473,6 @@ footer{
 
   <div id="detailStatus" class="status"></div>
 
-  <!-- その他の画像だけ表示 -->
   <div id="detailGallery" class="detail-gallery"></div>
 
 </section>
@@ -427,12 +526,6 @@ async function loadFeatures(){
 
     const data = await response.json();
 
-    /*
-      Workerの/public-featuresは、
-      公開済み特集だけを返している。
-
-      そのため feature.published を再チェックしない。
-    */
     features = (data.features || [])
       .sort((a,b) =>
         Number(a.sortOrder || 0) -
@@ -534,7 +627,7 @@ function renderDots(){
     const dot = document.createElement("button");
 
     dot.className = "dot";
-    dot.setAttribute("aria-label", "特集 " + (index + 1));
+    dot.setAttribute("aria-label","特集 " + (index + 1));
 
     dot.onclick = () => {
       currentIndex = index;
@@ -545,20 +638,44 @@ function renderDots(){
   });
 }
 
-// 表示位置更新
+// Cover Flowの表示位置更新
 function updateSlider(){
   const cards = [...document.querySelectorAll(".feature-card")];
   const dots = [...document.querySelectorAll(".dot")];
 
-  cards.forEach((card,index) => {
-    card.classList.remove("active","prev","next");
+  const total = cards.length;
 
-    if(index === currentIndex){
+  cards.forEach((card,index) => {
+    card.classList.remove(
+      "active",
+      "prev",
+      "next",
+      "far-prev",
+      "far-next"
+    );
+
+    // 現在位置からの距離を計算
+    let offset = index - currentIndex;
+
+    // 端から端への移動も自然につなぐ
+    if(offset > total / 2){
+      offset -= total;
+    }
+
+    if(offset < -total / 2){
+      offset += total;
+    }
+
+    if(offset === 0){
       card.classList.add("active");
-    }else if(index === currentIndex - 1){
+    }else if(offset === -1){
       card.classList.add("prev");
-    }else if(index === currentIndex + 1){
+    }else if(offset === 1){
       card.classList.add("next");
+    }else if(offset === -2){
+      card.classList.add("far-prev");
+    }else if(offset === 2){
+      card.classList.add("far-next");
     }
   });
 
@@ -567,6 +684,7 @@ function updateSlider(){
   });
 }
 
+// 次の特集
 function nextFeature(){
   if(!features.length) return;
 
@@ -574,6 +692,7 @@ function nextFeature(){
   updateSlider();
 }
 
+// 前の特集
 function prevFeature(){
   if(!features.length) return;
 
@@ -604,7 +723,7 @@ $("track").addEventListener("touchend",event => {
   }
 },{passive:true});
 
-// 特集詳細
+// 特集詳細：画像一覧だけ読み込む
 async function openFeature(feature){
   const detail = $("detail");
 
@@ -627,16 +746,13 @@ async function openFeature(feature){
 
     const data = await response.json();
 
-    /*
-      Workerの/public-featureは
-      data.objects に画像一覧を返す。
-      data.images ではない。
-    */
+    // Workerの/public-featureはdata.objectsに画像一覧を返す
     const images = data.objects || [];
 
     $("detailStatus").textContent = "";
 
-    // その他の画像だけを表示
+    // メイン画像・タイトル・説明は表示しない
+    // その他の画像だけ表示する
     images.forEach(image => {
       const src = image.url || imageUrl(image.key);
 
@@ -651,11 +767,11 @@ async function openFeature(feature){
       $("detailGallery").append(img);
     });
 
-    // 画像一覧を表示した後、ページ最下部へ移動
+    // 画像一覧の位置までスクロール
     requestAnimationFrame(() => {
-      window.scrollTo({
-        top:document.documentElement.scrollHeight,
-        behavior:"smooth"
+      $("detailGallery").scrollIntoView({
+        behavior:"smooth",
+        block:"start"
       });
     });
 
