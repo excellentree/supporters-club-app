@@ -86,7 +86,10 @@ header{
   margin:25px auto;
 }
 
-/* 特集スライダー */
+/* =========================
+   特集スライダー
+   Cover Flow
+========================= */
 
 .slider-section{
   padding:15px 0 45px;
@@ -100,50 +103,144 @@ header{
   margin:auto;
 }
 
+/* Cover Flowの舞台 */
 .track{
-  display:flex;
-  align-items:center;
-  justify-content:center;
-  gap:18px;
-  padding:25px 0;
-  perspective:1000px;
+  position:relative;
+  width:100%;
+  height:820px;
+  margin:auto;
+
+  perspective:1400px;
+  transform-style:preserve-3d;
+
   touch-action:pan-y;
 }
 
+/* 全カードを中央に重ねる */
 .feature-card{
-  position:relative;
-  flex:0 0 58%;
+  position:absolute;
+  top:50%;
+  left:50%;
+
+  width:42%;
   max-width:430px;
   min-width:0;
+
+  padding:10px;
+
   background:#191919;
   border:1px solid #4a4030;
-  padding:10px;
   border-radius:3px;
-  opacity:.55;
-  transform:scale(.78);
+
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+
+  transform:
+    translate(-50%,-50%)
+    scale(.55);
+
+  transform-style:preserve-3d;
+  transform-origin:center center;
+
   transition:
-    transform .35s ease,
-    opacity .35s ease,
-    border-color .35s ease;
-  cursor:pointer;
+    transform .6s cubic-bezier(.2,.7,.2,1),
+    opacity .5s ease,
+    border-color .5s ease,
+    filter .5s ease;
+
   overflow:hidden;
+  filter:brightness(.45);
+
+  cursor:pointer;
 }
 
+/* 中央カード */
 .feature-card.active{
   opacity:1;
-  transform:scale(1);
+  visibility:visible;
+  pointer-events:auto;
+
+  transform:
+    translate(-50%,-50%)
+    translateZ(100px)
+    scale(1);
+
   border-color:#c9a96e;
-  z-index:2;
+
+  z-index:10;
+  filter:brightness(1);
 }
 
+/* 左隣 */
 .feature-card.prev{
-  transform:scale(.78) rotateY(12deg);
+  opacity:.85;
+  visibility:visible;
+  pointer-events:auto;
+
+  transform:
+    translate(-50%,-50%)
+    translateX(-95%)
+    rotateY(50deg)
+    translateZ(-120px)
+    scale(.76);
+
+  z-index:5;
+  filter:brightness(.65);
 }
 
+/* 右隣 */
 .feature-card.next{
-  transform:scale(.78) rotateY(-12deg);
+  opacity:.85;
+  visibility:visible;
+  pointer-events:auto;
+
+  transform:
+    translate(-50%,-50%)
+    translateX(95%)
+    rotateY(-50deg)
+    translateZ(-120px)
+    scale(.76);
+
+  z-index:5;
+  filter:brightness(.65);
 }
 
+/* 左奥 */
+.feature-card.far-prev{
+  opacity:.35;
+  visibility:visible;
+  pointer-events:auto;
+
+  transform:
+    translate(-50%,-50%)
+    translateX(-170%)
+    rotateY(60deg)
+    translateZ(-280px)
+    scale(.58);
+
+  z-index:2;
+  filter:brightness(.35);
+}
+
+/* 右奥 */
+.feature-card.far-next{
+  opacity:.35;
+  visibility:visible;
+  pointer-events:auto;
+
+  transform:
+    translate(-50%,-50%)
+    translateX(170%)
+    rotateY(-60deg)
+    translateZ(-280px)
+    scale(.58);
+
+  z-index:2;
+  filter:brightness(.35);
+}
+
+/* 表紙画像 */
 .cover{
   width:100%;
   aspect-ratio:4/5;
@@ -152,6 +249,7 @@ header{
   background:#111;
 }
 
+/* カード情報 */
 .card-info{
   padding:17px 8px 12px;
   text-align:center;
@@ -186,6 +284,7 @@ header{
   letter-spacing:2px;
 }
 
+/* 操作ボタン */
 .slider-controls{
   display:flex;
   align-items:center;
@@ -217,6 +316,7 @@ header{
   background:#555;
   border:0;
   padding:0;
+  transition:all .3s ease;
 }
 
 .dot.active{
@@ -225,7 +325,9 @@ header{
   background:#c9a96e;
 }
 
-/* 詳細 */
+/* =========================
+   詳細
+========================= */
 
 .detail{
   display:none;
@@ -286,6 +388,7 @@ header{
   white-space:pre-line;
 }
 
+/* 詳細画像 */
 .detail-gallery{
   display:grid;
   grid-template-columns:repeat(3,minmax(0,1fr));
@@ -325,27 +428,93 @@ footer{
   letter-spacing:2px;
 }
 
+/* =========================
+   スマホ
+========================= */
+
 @media(max-width:650px){
+
+  .hero{
+    padding:50px 15px 25px;
+  }
+
   .track{
-    gap:10px;
+    height:650px;
   }
 
   .feature-card{
-    flex-basis:68%;
+    width:74%;
+    max-width:360px;
     padding:7px;
   }
 
-  .feature-card.prev,
+  .feature-card.active{
+    transform:
+      translate(-50%,-50%)
+      translateZ(70px)
+      scale(1);
+  }
+
+  .feature-card.prev{
+    transform:
+      translate(-50%,-50%)
+      translateX(-92%)
+      rotateY(48deg)
+      translateZ(-100px)
+      scale(.72);
+  }
+
   .feature-card.next{
-    transform:scale(.78);
+    transform:
+      translate(-50%,-50%)
+      translateX(92%)
+      rotateY(-48deg)
+      translateZ(-100px)
+      scale(.72);
+  }
+
+  .feature-card.far-prev{
+    transform:
+      translate(-50%,-50%)
+      translateX(-160%)
+      rotateY(58deg)
+      translateZ(-220px)
+      scale(.55);
+  }
+
+  .feature-card.far-next{
+    transform:
+      translate(-50%,-50%)
+      translateX(160%)
+      rotateY(-58deg)
+      translateZ(-220px)
+      scale(.55);
   }
 
   .card-info{
     padding:12px 5px 8px;
   }
 
+  .card-title{
+    font-size:18px;
+  }
+
+  .card-description{
+    font-size:11px;
+  }
+
+  .card-open{
+    margin-top:12px;
+    padding:9px;
+  }
+
+  .slider-controls{
+    gap:16px;
+  }
+
   .detail{
     padding:15px;
+    margin-top:10px;
   }
 
   .detail-main{
@@ -384,6 +553,7 @@ footer{
 
 <section class="slider-section">
   <div class="slider">
+
     <div id="track" class="track">
       <div class="status">特集を読み込んでいます...</div>
     </div>
@@ -393,10 +563,12 @@ footer{
       <div id="dots" class="dots"></div>
       <button id="next" class="arrow" aria-label="次の特集">›</button>
     </div>
+
   </div>
 </section>
 
 <section id="detail" class="detail">
+
   <div class="detail-top">
     <div class="detail-label">SPECIAL COLLECTION</div>
     <button id="closeDetail" class="close-detail">閉じる ×</button>
@@ -406,6 +578,7 @@ footer{
 
   <div id="detailMain" class="detail-main"></div>
   <div id="detailGallery" class="detail-gallery"></div>
+
 </section>
 
 <footer>
@@ -458,12 +631,10 @@ async function loadFeatures(){
     const data = await response.json();
 
     /*
-      Workerの/public-featuresは、
+      Workerの/public-featuresは
       公開済み特集だけを返している。
 
-      そのため feature.published を再チェックしない。
-      ここで再チェックすると、公開済みデータが
-      すべて除外されてしまう。
+      feature.publishedを再チェックしない。
     */
     features = (data.features || [])
       .sort((a,b) =>
@@ -522,12 +693,15 @@ function renderSlider(){
 
       <div class="card-info">
         <div class="card-label">SPECIAL COLLECTION</div>
+
         <div class="card-title">
           ${escapeHTML(feature.title)}
         </div>
+
         <div class="card-description">
           ${escapeHTML(feature.description || "")}
         </div>
+
         <div class="card-open">VIEW COLLECTION</div>
       </div>
     `;
@@ -563,7 +737,10 @@ function renderDots(){
     const dot = document.createElement("button");
 
     dot.className = "dot";
-    dot.setAttribute("aria-label", "特集 " + (index + 1));
+    dot.setAttribute(
+      "aria-label",
+      "特集 " + (index + 1)
+    );
 
     dot.onclick = () => {
       currentIndex = index;
@@ -576,38 +753,80 @@ function renderDots(){
 
 // 表示位置更新
 function updateSlider(){
-  const cards = [...document.querySelectorAll(".feature-card")];
-  const dots = [...document.querySelectorAll(".dot")];
+  const cards = [
+    ...document.querySelectorAll(".feature-card")
+  ];
+
+  const dots = [
+    ...document.querySelectorAll(".dot")
+  ];
+
+  const total = cards.length;
 
   cards.forEach((card,index) => {
-    card.classList.remove("active","prev","next");
 
-    if(index === currentIndex){
+    card.classList.remove(
+      "active",
+      "prev",
+      "next",
+      "far-prev",
+      "far-next"
+    );
+
+    /*
+      循環スライダー対応。
+
+      最後のカードの次に最初のカード、
+      最初のカードの前に最後のカードが来る。
+    */
+    let offset = index - currentIndex;
+
+    if(offset > total / 2){
+      offset -= total;
+    }
+
+    if(offset < -total / 2){
+      offset += total;
+    }
+
+    if(offset === 0){
       card.classList.add("active");
-    }else if(index === currentIndex - 1){
+    }else if(offset === -1){
       card.classList.add("prev");
-    }else if(index === currentIndex + 1){
+    }else if(offset === 1){
       card.classList.add("next");
+    }else if(offset === -2){
+      card.classList.add("far-prev");
+    }else if(offset === 2){
+      card.classList.add("far-next");
     }
   });
 
   dots.forEach((dot,index) => {
-    dot.classList.toggle("active",index === currentIndex);
+    dot.classList.toggle(
+      "active",
+      index === currentIndex
+    );
   });
 }
 
+// 次の特集
 function nextFeature(){
   if(!features.length) return;
 
-  currentIndex = (currentIndex + 1) % features.length;
+  currentIndex =
+    (currentIndex + 1) % features.length;
+
   updateSlider();
 }
 
+// 前の特集
 function prevFeature(){
   if(!features.length) return;
 
   currentIndex =
-    (currentIndex - 1 + features.length) % features.length;
+    (currentIndex - 1 + features.length) %
+    features.length;
 
   updateSlider();
 }
@@ -617,12 +836,16 @@ $("prev").onclick = prevFeature;
 
 // スワイプ操作
 $("track").addEventListener("touchstart",event => {
-  touchStartX = event.changedTouches[0].screenX;
+  touchStartX =
+    event.changedTouches[0].screenX;
 },{passive:true});
 
 $("track").addEventListener("touchend",event => {
-  const touchEndX = event.changedTouches[0].screenX;
-  const distance = touchEndX - touchStartX;
+  const touchEndX =
+    event.changedTouches[0].screenX;
+
+  const distance =
+    touchEndX - touchStartX;
 
   if(Math.abs(distance) < 45) return;
 
@@ -638,10 +861,17 @@ async function openFeature(feature){
   const detail = $("detail");
 
   detail.classList.add("show");
-  $("detailStatus").textContent = "特集を読み込んでいます...";
+
+  $("detailStatus").textContent =
+    "特集を読み込んでいます...";
+
   $("detailMain").innerHTML = "";
   $("detailGallery").innerHTML = "";
 
+  /*
+    特集を選択したら、
+    詳細エリアまで自動で移動する。
+  */
   detail.scrollIntoView({
     behavior:"smooth",
     block:"start"
@@ -654,7 +884,9 @@ async function openFeature(feature){
     );
 
     if(!response.ok){
-      throw new Error("特集詳細を取得できませんでした");
+      throw new Error(
+        "特集詳細を取得できませんでした"
+      );
     }
 
     const data = await response.json();
@@ -662,8 +894,7 @@ async function openFeature(feature){
 
     /*
       Workerの/public-featureは
-      data.objects に画像一覧を返す。
-      data.images ではない。
+      data.objectsに画像一覧を返す。
     */
     const images = data.objects || [];
 
@@ -673,24 +904,36 @@ async function openFeature(feature){
       <div>
         <img
           class="detail-cover"
-          src="${escapeHTML(item.coverUrl || getCover(item))}"
+          src="${escapeHTML(
+            item.coverUrl || getCover(item)
+          )}"
           alt="${escapeHTML(item.title)}"
         >
       </div>
 
       <div class="detail-content">
-        <div class="card-label">SPECIAL COLLECTION</div>
-        <h2>${escapeHTML(item.title)}</h2>
-        <p>${escapeHTML(item.description || "")}</p>
+        <div class="card-label">
+          SPECIAL COLLECTION
+        </div>
+
+        <h2>
+          ${escapeHTML(item.title)}
+        </h2>
+
+        <p>
+          ${escapeHTML(item.description || "")}
+        </p>
       </div>
     `;
 
     images.forEach(image => {
-      const src = image.url || imageUrl(image.key);
+      const src =
+        image.url || imageUrl(image.key);
 
       if(!src) return;
 
       const img = document.createElement("img");
+
       img.src = src;
       img.alt = item.title || "特集画像";
       img.loading = "lazy";
@@ -700,10 +943,12 @@ async function openFeature(feature){
 
   }catch(error){
     $("detailStatus").textContent =
-      "詳細を読み込めませんでした：" + error.message;
+      "詳細を読み込めませんでした：" +
+      error.message;
   }
 }
 
+// 詳細を閉じる
 $("closeDetail").onclick = () => {
   $("detail").classList.remove("show");
 };
