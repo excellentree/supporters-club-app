@@ -133,6 +133,15 @@ JPG / PNG / WEBP / GIF 対応。1ファイル10MB以下。
 <label for="featureDescription">特集説明</label>
 <textarea id="featureDescription" maxlength="2000" placeholder="特集の説明文"></textarea>
 
+ <label for="featureProductSearch">関連選手名</label>
+<textarea
+  id="featureProductSearch"
+  placeholder="カシージャス&#10;ナバス&#10;デヘア"
+></textarea>
+<p class="note">
+  選手名を1行ずつ入力します。関連商品を見るボタンから、登録した選手名で商品を検索します。
+</p>
+ 
 <label for="featureFolder">特集フォルダ</label>
 <select id="featureFolder" onchange="changeFeatureFolder()">
 <option value="">カバー画像を選択すると自動設定</option>
@@ -793,7 +802,9 @@ function editFeature(slug){
   $("featureSlug").value = feature.slug;
   $("featureTitle").value = feature.title || "";
   $("featureDescription").value = feature.description || "";
-
+  $("featureProductSearch").value = Array.isArray(feature.productSearch)
+  ? feature.productSearch.join("\n")
+  : "";
   const folderValue = feature.folder
     ? feature.folder.replace(/\/?$/,"/")
     : "";
@@ -840,7 +851,8 @@ function resetFeatureForm(){
   $("featureSlug").value = "";
   $("featureTitle").value = "";
   $("featureDescription").value = "";
-  $("featureFolder").value = "";
+ $("featureProductSearch").value = "";
+ $("featureFolder").value = "";
   $("featureCoverKey").value = "";
   $("featureSortOrder").value = "0";
   $("featurePublished").checked = false;
@@ -866,7 +878,13 @@ async function saveFeature(){
   const slug = $("featureSlug").value.trim();
   const title = $("featureTitle").value.trim();
   const description = $("featureDescription").value;
-  const coverKey = $("featureCoverKey").value.trim();
+
+const productSearch = $("featureProductSearch").value
+  .split(/\n|,/)
+  .map(name=>name.trim())
+  .filter(Boolean);
+
+const coverKey = $("featureCoverKey").value.trim();
   const sortOrder = Number($("featureSortOrder").value);
   const published = $("featurePublished").checked;
 
@@ -918,14 +936,15 @@ async function saveFeature(){
 
   // Workerへ送るfolderは末尾スラッシュなし
   const feature = {
-    slug,
-    title,
-    description,
-    folder:detectedFolder,
-    coverKey,
-    published,
-    sortOrder
-  };
+  slug,
+  title,
+  description,
+  productSearch,
+  folder:detectedFolder,
+  coverKey,
+  published,
+  sortOrder
+};
 
   let nextFeatures;
 
