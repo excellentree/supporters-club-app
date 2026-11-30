@@ -457,32 +457,42 @@ footer{
     grid-template-columns:repeat(2,minmax(0,1fr));
   }
 }
-  .related-products-bottom{
+
+.related-products-bottom{
   display:flex;
   align-items:center;
   justify-content:space-between;
   width:100%;
   margin:25px 0 10px;
   padding:18px 20px;
-  background:#c9a96e;
-  color:#101010;
-  border:1px solid #c9a96e;
+
+  background:#191919;
+  color:#c9a96e;
+  border:1px solid #8d7449;
+
   font-size:14px;
   font-weight:800;
   letter-spacing:1px;
+
   transition:.2s;
 }
 
 .related-products-bottom span{
-  font-size:22px;
+  font-size:24px;
   font-weight:400;
+  transition:transform .2s;
 }
 
 .related-products-bottom:hover{
-  background:#e0c18a;
-  border-color:#e0c18a;
+  background:#c9a96e;
   color:#101010;
+  border-color:#c9a96e;
 }
+
+.related-products-bottom:hover span{
+  transform:translateX(5px);
+}
+
 </style>
 </head>
 
