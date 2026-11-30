@@ -772,14 +772,27 @@ async function openFeature(feature){
 
   detail.classList.add("show");
 
-  // 関連商品へのリンクを設定
-  const relatedProducts = $("relatedProducts");
 
-  const searchKeyword =
-    feature.productSearch || feature.title || "";
+    // 関連商品へのリンクを設定
+    const relatedProducts = $("relatedProducts");
 
-  relatedProducts.href =
-    "index.html?search=" + encodeURIComponent(searchKeyword);
+    const searchParams = new URLSearchParams();
+
+    const productSearch = Array.isArray(feature.productSearch)
+      ? feature.productSearch
+      : [];
+
+    productSearch.forEach(name => {
+      const trimmedName = name.trim();
+
+      if (trimmedName) {
+        searchParams.append("search", trimmedName);
+      }
+    });
+
+    relatedProducts.href = searchParams.toString()
+      ? "index.html?" + searchParams.toString()
+      : "index.html";
 
   $("detailStatus").textContent =
     "特集を読み込んでいます...";
