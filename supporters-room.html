@@ -811,7 +811,7 @@ async function openFeature(feature){
     const data = await response.json();
 
     const images = data.objects || [];
-
+　　console.log("取得した画像一覧:", images);
     $("detailStatus").textContent = "";
 
     images.forEach(image => {
