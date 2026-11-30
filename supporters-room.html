@@ -777,7 +777,9 @@ async function openFeature(feature){
 
     const searchParams = new URLSearchParams();
 
-    
+    const productSearch = Array.isArray(feature.productSearch)
+  ? feature.productSearch
+  : [];
     productSearch.forEach(name => {
       if (typeof name !== "string") return;
 
