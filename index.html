@@ -1588,16 +1588,29 @@ function loadProducts(){
     );
 
   }
-  /* 商品名検索 */
 
-const searchWord = document
+/* 複数選手名・商品名検索（OR検索） */
+
+const inputValue = document
   .getElementById("productSearch")
   .value
-  .trim()
-  .toLowerCase();
+  .trim();
 
-if(searchWord){
+// URLから受け取った検索語をそのまま表示している場合
+const initialSearchText =
+  initialSearchWords.join("、");
+
+const searchWords =
+  inputValue === initialSearchText
+    ? initialSearchWords
+    : inputValue
+      ? [inputValue]
+      : [];
+
+if(searchWords.length){
+
   data = data.filter(p => {
+
     const searchTargets = [
       p.name,
       p.version,
@@ -1605,15 +1618,26 @@ if(searchWord){
       p.country,
       p.country_or_club,
       p.region
-    ];
-
-    return searchTargets.some(value =>
-      String(value || "")
-        .toLowerCase()
-        .includes(searchWord)
+    ].map(value =>
+      String(value || "").toLowerCase()
     );
+
+    // 登録された選手名のうち、
+    // どれか1つに一致すれば表示
+    return searchWords.some(name => {
+
+      const word = name.toLowerCase();
+
+      return searchTargets.some(value =>
+        value.includes(word)
+      );
+
+    });
+
   });
+
 }
+
 
 /* MODEL順に並べる */
 data.sort((a,b)=>{
@@ -2168,15 +2192,19 @@ updateHeaderCartBadge();
    スタート
 ========================= */
 
-// URLから検索キーワードを取得
+// URLから複数の検索キーワードを取得
 const urlParams = new URLSearchParams(
   window.location.search
 );
 
-const initialSearch = urlParams.get("search") || "";
+const initialSearchWords = urlParams
+  .getAll("search")
+  .map(name => name.trim())
+  .filter(Boolean);
 
+// 検索欄に選手名を表示
 document.getElementById("productSearch").value =
-  initialSearch;
+  initialSearchWords.join("、");
 
 // 初期化
 init();
