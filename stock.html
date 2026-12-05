@@ -302,7 +302,7 @@ th:first-child{
   <!-- その他カテゴリー用：MODEL -->
   <div class="filter-area" id="modelFilterArea">
     <label for="modelFilter">MODEL</label>
-    <select id="modelFilter" onchange="filterStock()">
+  <select id="modelFilter" onchange="updateVersionFilter(); filterStock()">
       <option value="">MODELで絞り込み</option>
     </select>
   </div>
@@ -874,7 +874,47 @@ function updateModelFilter(){
   }
 }
 
+function updateVersionFilter(){
 
+  const category =
+    document.getElementById("categoryFilter").value;
+
+  const model =
+    document.getElementById("modelFilter").value;
+
+  const versionFilter =
+    document.getElementById("versionFilter");
+
+  const selectedVersion = versionFilter.value;
+
+  versionFilter.innerHTML =
+    '<option value="">VERSIONで絞り込み</option>';
+
+  if(category === "" || category === "soccerwe"){
+    return;
+  }
+
+  const versions = [...new Set(
+    allProducts
+      .filter(product =>
+        product.category === category &&
+        (!model || product.model === model)
+      )
+      .map(product => product.version)
+      .filter(Boolean)
+  )].sort();
+
+  versions.forEach(version => {
+    const option = document.createElement("option");
+    option.value = version;
+    option.textContent = version;
+    versionFilter.appendChild(option);
+  });
+
+  if(versions.includes(selectedVersion)){
+    versionFilter.value = selectedVersion;
+  }
+}
 function toggleVersionFilter(){
 
   const category =
