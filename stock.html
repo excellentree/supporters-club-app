@@ -265,37 +265,57 @@ th:first-child{
   <div class="section">
 
     <h2>商品在庫</h2>
-    <div class="filter-area">
-  <select id="categoryFilter" onchange="filterStock()">
-  <option value="">すべて</option>
-  <option value="soccerwe">soccerwe</option>
-  <option value="ピンバッジ">ピンバッジ</option>
-  <option value="ペナント">ペナント</option>
-  <option value="トロフィー">トロフィー</option>
-  <option value="LEGO">LEGO</option>
-  <option value="アパレル">アパレル</option>
-  <option value="キーホルダー">キーホルダー</option>
-  <option value="ステッカー">ステッカー</option>
-  <option value="フィギュア">フィギュア</option>
-  <option value="その他">その他</option>
-</select>
-      <div class="filter-area" id="versionFilterArea">
-  <label for="versionFilter">VERSION</label>
-  <select id="versionFilter" onchange="updateModelFilter()">
-  <option value="">VERSIONを選択</option>
-</select>
-</div>
-</div>
-<div class="filter-area" id="typeFilterArea">
-  <label for="typeFilter">国 or クラブ</label>
+    <
+<div class="filter-area">
+  <select id="categoryFilter" onchange="handleCategoryChange()">
+    <option value="">すべて</option>
+    <option value="soccerwe">soccerwe</option>
+    <option value="ピンバッジ">ピンバッジ</option>
+    <option value="ペナント">ペナント</option>
+    <option value="トロフィー">トロフィー</option>
+    <option value="LEGO">LEGO</option>
+    <option value="アパレル">アパレル</option>
+    <option value="キーホルダー">キーホルダー</option>
+    <option value="ステッカー">ステッカー</option>
+    <option value="フィギュア">フィギュア</option>
+    <option value="その他">その他</option>
+  </select>
 
-<select id="typeFilter" onchange="updateModelFilter(); filterStock()">
-  <option value="all">すべて</option>
-  <option value="country">国</option>
-  <option value="club">クラブ</option>
-</select>
+  <!-- SOCCERWE用：国 or クラブ -->
+  <div class="filter-area" id="typeFilterArea">
+    <label for="typeFilter">国 or クラブ</label>
+    <select id="typeFilter" onchange="updateModelFilter(); filterStock()">
+      <option value="all">すべて</option>
+      <option value="country">国</option>
+      <option value="club">クラブ</option>
+    </select>
+  </div>
 
+  <!-- SOCCERWE用：国・クラブ名 -->
+  <div class="filter-area" id="countryOrClubFilterArea">
+    <label for="countryOrClubFilter">国・クラブ名</label>
+    <select id="countryOrClubFilter" onchange="updateModelFilter(); filterStock()">
+      <option value="">国・クラブ名を選択</option>
+    </select>
+  </div>
+
+  <!-- その他カテゴリー用：MODEL -->
+  <div class="filter-area" id="modelFilterArea">
+    <label for="modelFilter">MODEL</label>
+    <select id="modelFilter" onchange="filterStock()">
+      <option value="">MODELで絞り込み</option>
+    </select>
+  </div>
+
+  <!-- その他カテゴリー用：VERSION -->
+  <div class="filter-area" id="versionFilterArea">
+    <label for="versionFilter">VERSION</label>
+    <select id="versionFilter" onchange="filterStock()">
+      <option value="">VERSIONで絞り込み</option>
+    </select>
+  </div>
 </div>
+
   <div class="filter-area" id="countryOrClubFilterArea">
   <label for="countryOrClubFilter">国・クラブ名</label>
   <select id="countryOrClubFilter" onchange="updateModelFilter(); filterStock()">
@@ -525,24 +545,38 @@ empty.style.display =
   data.length === 0 ? "block" : "none";
   console.log("商品一覧:", data);
 }
-  function filterStock(){
+function filterStock(){
 
   const category =
     document.getElementById("categoryFilter").value;
-const type =
-  document.getElementById("typeFilter").value;
+
+  const type =
+    document.getElementById("typeFilter").value;
+
   const model =
     document.getElementById("modelFilter").value;
-const countryOrClub =
-  document.getElementById("countryOrClubFilter").value;
+
+  const version =
+    document.getElementById("versionFilter").value;
+
+  const countryOrClub =
+    document.getElementById("countryOrClubFilter").value;
+
   const table =
     document.getElementById("stockTable");
 
   table.innerHTML = "";
 
   const filtered = allProducts.filter(product => {
-    // soccerweの国・クラブで絞り込み
+
+    // カテゴリーで絞り込み
+    if(category && product.category !== category){
+      return false;
+    }
+
+    // SOCCERWEの検索条件
     if(category === "soccerwe"){
+
       if(type === "country" && product.item_type !== "代表"){
         return false;
       }
@@ -550,26 +584,32 @@ const countryOrClub =
       if(type === "club" && product.item_type !== "クラブ"){
         return false;
       }
-    }
-    // カテゴリーで絞り込み
-    if(category && product.category !== category){
-      return false;
+
+      if(
+        countryOrClub &&
+        product.country_or_club !== countryOrClub
+      ){
+        return false;
+      }
+
+      if(model && product.model !== model){
+        return false;
+      }
     }
 
-    // MODELで絞り込み
-    if(model && product.model !== model){
-      return false;
+    // その他カテゴリーの検索条件
+    else if(category !== ""){
+
+      if(model && product.model !== model){
+        return false;
+      }
+
+      if(version && product.version !== version){
+        return false;
+      }
     }
-// 国・クラブ名で絞り込み
-if(
-  category === "soccerwe" &&
-  countryOrClub &&
-  product.country_or_club !== countryOrClub
-){
-  return false;
-}
+
     return true;
-
   });
 
   filtered.forEach(product => {
@@ -578,14 +618,15 @@ if(
 
     tr.innerHTML = `
       <td style="width:58px;padding:6px;">
-  <img
-    src="${product.image_url || ""}"
-    style="width:48px;height:48px;object-fit:cover;border-radius:6px;display:block;"
-    onerror="this.style.visibility='hidden';"
-  >
-</td>
-<td>
-<div class="stock-controls">
+        <img
+          src="${product.image_url || ""}"
+          style="width:48px;height:48px;object-fit:cover;border-radius:6px;display:block;"
+          onerror="this.style.visibility='hidden';"
+        >
+      </td>
+
+      <td>
+        <div class="stock-controls">
           <button type="button" class="stock-button" onclick="changeStock(${product.id}, -1)">−</button>
           <span class="stock-number">${Number(product.stock || 0)}</span>
           <button type="button" class="stock-button" onclick="changeStock(${product.id}, 1)">＋</button>
@@ -597,33 +638,37 @@ if(
       <td>${product.base || ""}</td>
       <td>${product.version || ""}</td>
       <td>¥${Number(product.average_cost || 0).toLocaleString()}</td>
-    <td>
- 
-<div style="display:flex;gap:6px;white-space:nowrap;align-items:center;">
-    <button onclick="editStockProduct(${product.id})">修正</button>
-    <button
-  onclick="toggleStockNew(${product.id})"
-  style="
-    background:${product.is_new ? '#e52323' : '#eee'};
-    color:${product.is_new ? '#fff' : '#111'};
-    border:0;
-    border-radius:20px;
-    padding:5px 14px;
-    font-weight:bold;
-  "
->
-  NEW
-</button>
-    <button onclick="deleteStockProduct(${product.id})">削除</button>
-  </div>
-</td>`;
-    
+
+      <td>
+        <div style="display:flex;gap:6px;white-space:nowrap;align-items:center;">
+          <button onclick="editStockProduct(${product.id})">修正</button>
+
+          <button
+            onclick="toggleStockNew(${product.id})"
+            style="
+              background:${product.is_new ? '#e52323' : '#eee'};
+              color:${product.is_new ? '#fff' : '#111'};
+              border:0;
+              border-radius:20px;
+              padding:5px 14px;
+              font-weight:bold;
+            "
+          >
+            NEW
+          </button>
+
+          <button onclick="deleteStockProduct(${product.id})">削除</button>
+        </div>
+      </td>
+    `;
 
     table.appendChild(tr);
-
   });
 
+  document.getElementById("emptyMessage").style.display =
+    filtered.length === 0 ? "block" : "none";
 }
+
 async function toggleStockNew(id){
 
   const product = allProducts.find(
