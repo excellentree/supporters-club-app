@@ -964,13 +964,15 @@ function toggleVersionFilter(){
   if(category !== "" && category !== "soccerwe"){
 
     const versions = [...new Set(
-      allProducts
-        .filter(product =>
-          product.category === category
-        )
-        .map(product => product.version)
-        .filter(Boolean)
-    )].sort();
+  allProducts
+    .filter(product =>
+      product.category === category &&
+      (!document.getElementById("modelFilter").value ||
+       product.model === document.getElementById("modelFilter").value)
+    )
+    .map(product => product.version)
+    .filter(Boolean)
+)].sort();
 
     versions.forEach(version => {
       const option = document.createElement("option");
