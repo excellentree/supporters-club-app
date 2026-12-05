@@ -848,6 +848,7 @@ function updateModelFilter(){
   }
 }
 
+
 function toggleVersionFilter(){
 
   const category =
@@ -859,24 +860,42 @@ function toggleVersionFilter(){
   const typeArea =
     document.getElementById("typeFilterArea");
 
+  const countryOrClubArea =
+    document.getElementById("countryOrClubFilterArea");
+
   const versionFilter =
     document.getElementById("versionFilter");
 
-  if(category === "soccerwe" || category === ""){
+  if(category === "soccerwe"){
 
-    // soccerwe・すべて
+    // SOCCERWE
     versionArea.style.display = "none";
     typeArea.style.display = "block";
+    countryOrClubArea.style.display = "block";
+
+  }else if(category === ""){
+
+    // すべて
+    versionArea.style.display = "none";
+    typeArea.style.display = "none";
+    countryOrClubArea.style.display = "none";
 
   }else{
 
     // その他カテゴリー
     versionArea.style.display = "block";
     typeArea.style.display = "none";
+    countryOrClubArea.style.display = "none";
 
-    // 選択したカテゴリーのVERSIONだけ表示
-    versionFilter.innerHTML =
-      '<option value="">VERSIONを選択</option>';
+  }
+
+  // VERSIONの選択肢を作成
+  const selectedVersion = versionFilter.value;
+
+  versionFilter.innerHTML =
+    '<option value="">VERSIONで絞り込み</option>';
+
+  if(category !== "" && category !== "soccerwe"){
 
     const versions = [...new Set(
       allProducts
@@ -885,24 +904,36 @@ function toggleVersionFilter(){
         )
         .map(product => product.version)
         .filter(Boolean)
-    )];
+    )].sort();
 
     versions.forEach(version => {
-
-      const option =
-        document.createElement("option");
-
+      const option = document.createElement("option");
       option.value = version;
       option.textContent = version;
-
       versionFilter.appendChild(option);
-
     });
 
+    if(versions.includes(selectedVersion)){
+      versionFilter.value = selectedVersion;
+    }
   }
 
   updateModelFilter();
 }
+
+
+// カテゴリー変更時
+function handleCategoryChange(){
+
+  document.getElementById("typeFilter").value = "all";
+  document.getElementById("countryOrClubFilter").value = "";
+  document.getElementById("modelFilter").value = "";
+  document.getElementById("versionFilter").value = "";
+
+  toggleVersionFilter();
+  filterStock();
+}
+
   document
   .getElementById("categoryFilter")
   .addEventListener("change", toggleVersionFilter);
