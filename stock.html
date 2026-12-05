@@ -284,7 +284,7 @@ th:first-child{
   <!-- SOCCERWE用：国 or クラブ -->
   <div class="filter-area" id="typeFilterArea">
     <label for="typeFilter">国 or クラブ</label>
-    <select id="typeFilter" onchange="updateModelFilter(); filterStock()">
+ <select id="typeFilter" onchange="updateCountryOrClubFilter(); updateModelFilter(); filterStock()">
       <option value="all">すべて</option>
       <option value="country">国</option>
       <option value="club">クラブ</option>
