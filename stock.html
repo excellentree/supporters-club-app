@@ -752,7 +752,46 @@ function editStockProduct(id){
     page + "?id=" + encodeURIComponent(id);
 }
 
+function updateCountryOrClubFilter(){
 
+  const type = document.getElementById("typeFilter").value;
+  const filter = document.getElementById("countryOrClubFilter");
+
+  const selected = filter.value;
+
+  const names = [...new Set(
+    allProducts
+      .filter(product => {
+        if(product.category !== "soccerwe") return false;
+
+        if(type === "country" && product.item_type !== "代表"){
+          return false;
+        }
+
+        if(type === "club" && product.item_type !== "クラブ"){
+          return false;
+        }
+
+        return true;
+      })
+      .map(product => product.country_or_club)
+      .filter(Boolean)
+  )].sort();
+
+  filter.innerHTML =
+    '<option value="">国・クラブ名を選択</option>';
+
+  names.forEach(name => {
+    const option = document.createElement("option");
+    option.value = name;
+    option.textContent = name;
+    filter.appendChild(option);
+  });
+
+  if(names.includes(selected)){
+    filter.value = selected;
+  }
+}
 function updateModelFilter(){
 
   const category =
