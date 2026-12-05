@@ -479,7 +479,7 @@ document.getElementById("emptyMessage").textContent =
 return;
 }
   allProducts = data || [];
-  updateModelFilter();
+toggleVersionFilter();
   updateStockSummary();
 const table = document.getElementById("stockTable");
 const empty = document.getElementById("emptyMessage");
