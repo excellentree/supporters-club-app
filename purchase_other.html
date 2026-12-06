@@ -362,9 +362,8 @@ function renderNames(){
   clearResult();
 }
 
-async function loadProducts(){
-  if(busy || loading) return;
-
+async function loadProducts(force = false){
+  if((busy && !force) || loading) return;
   loading = true;
   clearStatus();
   clearResult();
@@ -674,7 +673,7 @@ function setTodayDate(){
 }
 
 setTodayDate();
-loadProducts();
+await loadProducts(true);
 </script>
 </body>
 </html>
