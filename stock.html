@@ -1061,6 +1061,83 @@ filterStock();
   .addEventListener("change", toggleVersionFilter);
 
 toggleVersionFilter();
+  
+async function confirmYearEndStock(){
+
+  const button = document.getElementById("confirmYearEndStock");
+
+  if(!allProducts || allProducts.length === 0){
+    alert("商品データが読み込まれていないか、商品がありません。");
+    return;
+  }
+
+  const total = allProducts.reduce((sum, p) => {
+    return sum +
+      Number(p.stock || 0) * Number(p.average_cost || 0);
+  }, 0);
+
+  const closingStock = Math.round(total);
+
+  if(!confirm(
+    `2026年末の在庫金額として ¥${closingStock.toLocaleString("ja-JP")} を確定しますか？\n\n確定申告ページの期末在庫高に保存されます。`
+  )){
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "保存中...";
+
+  try{
+
+    // 既存の確定申告データを取得
+    const { data: existing, error: fetchError } = await db
+      .from("tax_reports")
+      .select("tax_year,monthly_data,opening_stock,closing_stock")
+      .eq("tax_year", 2026)
+      .maybeSingle();
+
+    if(fetchError) throw fetchError;
+
+    // 既存の月別データ・期首在庫はそのまま維持
+    const payload = {
+      tax_year: 2026,
+      monthly_data: existing?.monthly_data ?? {},
+      opening_stock: existing?.opening_stock ?? 0,
+      closing_stock: closingStock,
+      updated_at: new Date().toISOString()
+    };
+
+    // 2026年のデータを保存
+    const { error: saveError } = await db
+      .from("tax_reports")
+      .upsert(payload, { onConflict: "tax_year" });
+
+    if(saveError) throw saveError;
+
+    alert(
+      `2026年末在庫を ¥${closingStock.toLocaleString("ja-JP")} で確定しました！\n\n確定申告ページを再読み込みすると反映されます。`
+    );
+
+    button.textContent = "2026年末在庫を確定済み";
+
+  }catch(error){
+
+    console.error("年末在庫保存エラー:", error);
+
+    alert(
+      "保存に失敗しました。\n" +
+      (error.message || "エラー内容を確認してください。")
+    );
+
+    button.disabled = false;
+    button.textContent = "2026年末在庫として確定";
+  }
+}
+
+document
+  .getElementById("confirmYearEndStock")
+  .addEventListener("click", confirmYearEndStock);
+
 loadProducts();
 </script>
 </body>
