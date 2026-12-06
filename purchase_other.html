@@ -581,16 +581,27 @@ if(!purchaseDate){
     }
 
 
+
 // 仕入れ履歴をSupabaseに保存
 const { error: historyError } = await db
   .from("purchase_history")
   .insert({
+    purchase_type: "other",
     purchase_date: purchaseDate,
     category: result.category,
     product_name: result.name,
     quantity: result.quantity,
     amount: result.amount
   });
+
+if(historyError){
+  console.error(historyError);
+
+  throw new Error(
+    "平均原価は更新されましたが、仕入れ履歴の保存に失敗しました。\n" +
+    historyError.message
+  );
+}
 
 if(historyError){
   console.error(historyError);
