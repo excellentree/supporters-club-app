@@ -293,6 +293,54 @@ async function requireAdmin(){
   return true;
 }
 
+async function loadPurchaseHistory(){
+  const year = Number(yearSelect.value);
+  const startDate = `${year}-01-01`;
+  const endDate = `${year + 1}-01-01`;
+
+  const { data, error } = await db
+    .from("purchase_history")
+    .select("purchase_date, amount")
+    .gte("purchase_date", startDate)
+    .lt("purchase_date", endDate);
+
+  if(error){
+    console.error("仕入れ履歴の取得エラー:", error);
+    cloudStatus.textContent =
+      "仕入れ履歴を取得できませんでした：" + error.message;
+    return false;
+  }
+
+  const monthlyTotals = {};
+
+  (data || []).forEach(item => {
+    if(!item.purchase_date) return;
+
+    const month = Number(item.purchase_date.slice(5, 7));
+    const amount = Number(item.amount);
+
+    if(month < 1 || month > 12 || !Number.isFinite(amount)){
+      return;
+    }
+
+    monthlyTotals[month] =
+      (monthlyTotals[month] || 0) + amount;
+  });
+
+  let changed = false;
+
+  Object.entries(monthlyTotals).forEach(([month, amount]) => {
+    if(!monthlyData[month]){
+      monthlyData[month] = {};
+    }
+
+    monthlyData[month].purchase = amount;
+    changed = true;
+  });
+
+  return changed;
+}
+
 async function loadData(){
   loadingData = true;
   cloudReady = false;
@@ -360,12 +408,21 @@ async function loadData(){
 
   }
 
+  
+  // 仕入れ履歴を読み込み、月別仕入高に反映
+  const purchaseHistoryUpdated = await loadPurchaseHistory();
+
   renderMonths();
   selectMonth(currentMonth);
   calculate();
 
   loadingData = false;
   cloudReady = true;
+
+  if(purchaseHistoryUpdated){
+    await saveToCloud();
+  }
+
 
   if(!data){
     await saveToCloud();
