@@ -569,7 +569,32 @@ async function confirmPurchase(){
         "更新対象の商品数が一致しません。データを確認してください。"
       );
     }
+// 仕入日を確認
+const purchaseDate = $("purchaseDate").value;
 
+if(!purchaseDate){
+  throw new Error("仕入日を入力してください。");
+}
+
+// 仕入れ履歴をSupabaseに保存
+const { error: historyError } = await db
+  .from("purchase_history")
+  .insert({
+    purchase_date: purchaseDate,
+    category: result.category,
+    product_name: result.name,
+    quantity: result.quantity,
+    amount: result.amount
+  });
+
+if(historyError){
+  console.error(historyError);
+
+  throw new Error(
+    "平均原価は更新されましたが、仕入れ履歴の保存に失敗しました。\n" +
+    historyError.message
+  );
+}
     $("purchaseQuantity").value = "";
     $("purchaseAmount").value = "";
     clearResult();
@@ -632,7 +657,17 @@ $("cancelButton").addEventListener("click", () => {
   clearResult();
   clearStatus();
 });
+// 仕入日を今日の日付に設定
+function setTodayDate(){
+  const today = new Date();
+  const localDate = new Date(
+    today.getTime() - today.getTimezoneOffset() * 60000
+  ).toISOString().slice(0, 10);
 
+  $("purchaseDate").value = localDate;
+}
+
+setTodayDate();
 loadProducts();
 </script>
 </body>
