@@ -265,6 +265,45 @@ th:first-child{
 
   <div id="otherCategoryStock"></div>
 </div>
+  
+<!-- 年末在庫確定エリア -->
+<div class="section">
+  <h2>年末在庫の確定</h2>
+
+  <p style="color:#777;font-size:14px;line-height:1.7;">
+    現在の在庫金額を確認できます。年末に在庫金額を確認してから確定してください。
+  </p>
+
+  <div class="summary-card">
+    <div class="summary-label">現在の在庫金額</div>
+    <div class="summary-value" id="yearEndInventoryValue">¥0</div>
+  </div>
+
+  <button
+    type="button"
+    id="confirmYearEndStock"
+    disabled
+    style="
+      width:100%;
+      margin-top:16px;
+      padding:16px;
+      border:0;
+      border-radius:12px;
+      background:#111;
+      color:#fff;
+      font-size:16px;
+      font-weight:bold;
+      opacity:.5;
+    "
+  >
+    年末在庫として確定（準備中）
+  </button>
+
+  <p style="font-size:12px;color:#999;margin-bottom:0;">
+    ※確定機能は次のステップで設定します。
+  </p>
+</div>
+
 
   <div class="section">
 
