@@ -169,7 +169,7 @@ th{background:#f5f5f5}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-<script>
+
 const SUPABASE_URL =
   "https://juzrxqrabrvhlwvnvton.supabase.co";
 
@@ -182,23 +182,23 @@ const db = window.supabase.createClient(
 );
 
 const fields = [
-  "sales","purchase","cost",
-  "fee","shipping","expense"
+  "sales", "purchase", "cost",
+  "fee", "shipping", "expense"
 ];
 
 const months = document.getElementById("monthButtons");
 const yearSelect = document.getElementById("taxYear");
+const refreshButton = document.getElementById("refreshData");
 
 let currentMonth = 1;
 let monthlyData = {};
 let cloudReady = false;
 let loadingData = false;
-let cloudSaveTimer = null;
 
 const cloudStatus = document.createElement("p");
 cloudStatus.className = "note";
 cloudStatus.textContent = "Supabase接続確認中...";
-document.getElementById("saveMonth").after(cloudStatus);
+refreshButton.after(cloudStatus);
 
 function storageKey(){
   return "supporters_tax_" + yearSelect.value;
@@ -207,7 +207,7 @@ function storageKey(){
 function getLocalStock(){
   try{
     return JSON.parse(
-      localStorage.getItem(storageKey()+"_stock") || "{}"
+      localStorage.getItem(storageKey() + "_stock") || "{}"
     );
   }catch(e){
     return {};
@@ -221,7 +221,7 @@ function saveLocalData(){
   );
 
   localStorage.setItem(
-    storageKey()+"_stock",
+    storageKey() + "_stock",
     JSON.stringify({
       opening: document.getElementById("openingStock").value,
       closing: document.getElementById("closingStock").value
@@ -242,7 +242,7 @@ async function saveToCloud(){
     updated_at: new Date().toISOString()
   };
 
-  cloudStatus.textContent = "Supabaseに保存中...";
+  cloudStatus.textContent = "クラウド保存中...";
 
   const { error } = await db
     .from("tax_reports")
@@ -251,7 +251,7 @@ async function saveToCloud(){
     });
 
   if(error){
-    console.error("保存エラー:",error);
+    console.error("保存エラー:", error);
     cloudStatus.textContent =
       "クラウド保存エラー：" + error.message;
     return;
@@ -263,13 +263,9 @@ async function saveToCloud(){
 function saveData(){
   saveLocalData();
 
-  if(!cloudReady || loadingData) return;
-
-  clearTimeout(cloudSaveTimer);
-
-  cloudSaveTimer = setTimeout(()=>{
+  if(cloudReady && !loadingData){
     saveToCloud();
-  },800);
+  }
 }
 
 async function requireAdmin(){
@@ -287,6 +283,7 @@ async function requireAdmin(){
   if(adminError || data !== true){
     cloudStatus.textContent =
       "管理者ログインを確認できません。ログイン画面へ移動します。";
+
     await db.auth.signOut();
     location.replace("login.html");
     return false;
@@ -295,67 +292,150 @@ async function requireAdmin(){
   return true;
 }
 
-async function loadPurchaseHistory(){
-  const year = Number(yearSelect.value);
-  const startDate = `${year}-01-01`;
-  const endDate = `${year + 1}-01-01`;
+// Supabaseから対象年度のデータを全件取得
+async function fetchAllRows(table, columns, dateColumn, startDate, endDate){
+  const allRows = [];
+  const pageSize = 1000;
 
-  const { data, error } = await db
-    .from("purchase_history")
-    .select("purchase_date, amount")
-    .gte("purchase_date", startDate)
-    .lt("purchase_date", endDate);
+  for(let offset = 0; ; offset += pageSize){
+    const { data, error } = await db
+      .from(table)
+      .select(columns)
+      .gte(dateColumn, startDate)
+      .lt(dateColumn, endDate)
+      .order(dateColumn, { ascending: true })
+      .range(offset, offset + pageSize - 1);
 
-  if(error){
-    console.error("仕入れ履歴の取得エラー:", error);
-    cloudStatus.textContent =
-      "仕入れ履歴を取得できませんでした：" + error.message;
-    return false;
+    if(error){
+      throw new Error(table + "取得エラー：" + error.message);
+    }
+
+    allRows.push(...(data || []));
+
+    if(!data || data.length < pageSize){
+      break;
+    }
   }
 
-  const monthlyTotals = {};
-
-  (data || []).forEach(item => {
-    if(!item.purchase_date) return;
-
-    const month = Number(item.purchase_date.slice(5, 7));
-    const amount = Number(item.amount);
-
-    if(month < 1 || month > 12 || !Number.isFinite(amount)){
-      return;
-    }
-
-    monthlyTotals[month] =
-      (monthlyTotals[month] || 0) + amount;
-  });
-
-  let changed = false;
-
-  Object.entries(monthlyTotals).forEach(([month, amount]) => {
-    if(!monthlyData[month]){
-      monthlyData[month] = {};
-    }
-
-    monthlyData[month].purchase = amount;
-    changed = true;
-  });
-
-  return changed;
+  return allRows;
 }
 
+// 売上・経費を月別に自動集計
+async function refreshAggregates(){
+  if(!cloudReady || loadingData) return;
+
+  loadingData = true;
+  refreshButton.disabled = true;
+  refreshButton.textContent = "読み込み中...";
+
+  cloudStatus.textContent = "売上・経費を取得しています...";
+
+  try{
+    const year = Number(yearSelect.value);
+    const startDate = `${year}-01-01`;
+    const endDate = `${year + 1}-01-01`;
+
+    const [salesRows, expenseRows] = await Promise.all([
+      fetchAllRows(
+        "sales",
+        "sale_date,price,cost,shipping,quantity",
+        "sale_date",
+        startDate,
+        endDate
+      ),
+      fetchAllRows(
+        "expenses",
+        "expense_date,expense_type,amount",
+        "expense_date",
+        startDate,
+        endDate
+      )
+    ]);
+
+    const result = {};
+
+    for(let month = 1; month <= 12; month++){
+      result[month] = {
+        sales: 0,
+        purchase: 0,
+        cost: 0,
+        fee: 0,
+        shipping: 0,
+        expense: 0
+      };
+    }
+
+    // 売上管理データ
+    salesRows.forEach(item => {
+      if(!item.sale_date) return;
+
+      const month = Number(item.sale_date.slice(5, 7));
+
+      if(month < 1 || month > 12) return;
+
+      const quantity = Number(item.quantity) || 1;
+      const price = Number(item.price) || 0;
+      const cost = Number(item.cost) || 0;
+      const shipping = Number(item.shipping) || 0;
+
+      result[month].sales += price * quantity;
+      result[month].cost += cost * quantity;
+      result[month].shipping += shipping * quantity;
+    });
+
+    // 経費管理データ
+    expenseRows.forEach(item => {
+      if(!item.expense_date) return;
+
+      const month = Number(item.expense_date.slice(5, 7));
+      const amount = Number(item.amount) || 0;
+
+      if(month < 1 || month > 12) return;
+
+      if(item.expense_type === "purchase"){
+        result[month].purchase += amount;
+      }
+
+      if(item.expense_type === "misc"){
+        result[month].expense += amount;
+      }
+    });
+
+    // 手数料は売上の10%
+    for(let month = 1; month <= 12; month++){
+      result[month].fee =
+        result[month].sales * 0.10;
+    }
+
+    monthlyData = result;
+
+    saveLocalData();
+    renderMonths();
+    selectMonth(currentMonth);
+    calculate();
+
+    await saveToCloud();
+
+    cloudStatus.textContent =
+      `自動集計完了 ✓ 売上 ${salesRows.length}件・経費 ${expenseRows.length}件`;
+
+  }catch(error){
+    console.error(error);
+
+    cloudStatus.textContent =
+      "自動集計エラー：" + error.message;
+
+  }finally{
+    loadingData = false;
+    refreshButton.disabled = false;
+    refreshButton.textContent = "売上・経費を再読み込み";
+  }
+}
+
+// 保存データと在庫高を読み込む
 async function loadData(){
   loadingData = true;
   cloudReady = false;
-
-  const localMonthly = (() => {
-    try{
-      return JSON.parse(
-        localStorage.getItem(storageKey()) || "{}"
-      );
-    }catch(e){
-      return {};
-    }
-  })();
 
   const localStock = getLocalStock();
 
@@ -373,82 +453,48 @@ async function loadData(){
   }
 
   if(data){
-    monthlyData = data.monthly_data || {};
-
     document.getElementById("openingStock").value =
       data.opening_stock ?? "";
 
     document.getElementById("closingStock").value =
       data.closing_stock ?? "";
 
-    localStorage.setItem(
-      storageKey(),
-      JSON.stringify(monthlyData)
-    );
-
-    localStorage.setItem(
-      storageKey()+"_stock",
-      JSON.stringify({
-        opening: data.opening_stock ?? "",
-        closing: data.closing_stock ?? ""
-      })
-    );
-
-    cloudStatus.textContent = "クラウドデータ読み込み済み ✓";
-
   }else{
-    monthlyData = localMonthly;
-
     document.getElementById("openingStock").value =
       localStock.opening ?? "";
 
     document.getElementById("closingStock").value =
       localStock.closing ?? "";
-
-    cloudStatus.textContent =
-      "端末内のデータをクラウドへ移行中...";
-
   }
-
-  
-  // 仕入れ履歴を読み込み、月別仕入高に反映
-  const purchaseHistoryUpdated = await loadPurchaseHistory();
-
-  renderMonths();
-  selectMonth(currentMonth);
-  calculate();
 
   loadingData = false;
   cloudReady = true;
 
-  if(purchaseHistoryUpdated){
-    await saveToCloud();
-  }
-
-
-  if(!data){
-    await saveToCloud();
-  }
+  await refreshAggregates();
 }
 
 function renderMonths(){
   months.innerHTML = "";
 
-  for(let i=1;i<=12;i++){
+  for(let i = 1; i <= 12; i++){
     const button = document.createElement("button");
-    button.className = "month";
-    button.textContent = i+"月";
 
-    if(i===currentMonth){
+    button.className = "month";
+    button.textContent = i + "月";
+
+    if(i === currentMonth){
       button.classList.add("active");
     }
 
-    if(monthlyData[i]){
+    const hasData = fields.some(field =>
+      Number(monthlyData[i]?.[field] || 0) !== 0
+    );
+
+    if(hasData){
       button.classList.add("saved");
     }
 
-    button.addEventListener("click",()=>{
-      saveCurrentMonth();
+    button.addEventListener("click", () => {
       currentMonth = i;
       renderMonths();
       selectMonth(i);
@@ -462,50 +508,35 @@ function selectMonth(month){
   currentMonth = month;
 
   document.getElementById("inputTitle").textContent =
-    month+"月の入力";
+    month + "月の入力";
 
-  fields.forEach(field=>{
+  fields.forEach(field => {
     document.getElementById(field).value =
-      monthlyData[month]?.[field] ?? "";
+      monthlyData[month]?.[field] ?? 0;
   });
-}
-
-function saveCurrentMonth(){
-  const values = {};
-
-  fields.forEach(field=>{
-    values[field] =
-      Math.max(0,Number(document.getElementById(field).value)||0);
-  });
-
-  monthlyData[currentMonth] = values;
-
-  saveData();
-  renderMonths();
-  calculate();
 }
 
 function calculate(){
   const totals = {
-    sales:0,
-    purchase:0,
-    cost:0,
-    fee:0,
-    shipping:0,
-    expense:0
+    sales: 0,
+    purchase: 0,
+    cost: 0,
+    fee: 0,
+    shipping: 0,
+    expense: 0
   };
 
-  Object.values(monthlyData).forEach(row=>{
-    fields.forEach(field=>{
-      totals[field] += Number(row[field]||0);
+  Object.values(monthlyData).forEach(row => {
+    fields.forEach(field => {
+      totals[field] += Number(row[field] || 0);
     });
   });
 
   const opening =
-    Math.max(0,Number(document.getElementById("openingStock").value)||0);
+    Math.max(0, Number(document.getElementById("openingStock").value) || 0);
 
   const closing =
-    Math.max(0,Number(document.getElementById("closingStock").value)||0);
+    Math.max(0, Number(document.getElementById("closingStock").value) || 0);
 
   const costOfSales =
     opening + totals.purchase - closing;
@@ -516,7 +547,8 @@ function calculate(){
   const finalProfit =
     grossProfit - totals.fee - totals.shipping - totals.expense;
 
-  const yen = n => "¥"+Math.round(n).toLocaleString("ja-JP");
+  const yen = n =>
+    "¥" + Math.round(n).toLocaleString("ja-JP");
 
   document.getElementById("totalSales").textContent = yen(totals.sales);
   document.getElementById("totalPurchase").textContent = yen(totals.purchase);
@@ -524,6 +556,7 @@ function calculate(){
   document.getElementById("totalFee").textContent = yen(totals.fee);
   document.getElementById("totalShipping").textContent = yen(totals.shipping);
   document.getElementById("totalExpense").textContent = yen(totals.expense);
+
   document.getElementById("costOfSales").textContent = yen(costOfSales);
   document.getElementById("grossProfit").textContent = yen(grossProfit);
   document.getElementById("finalProfit").textContent = yen(finalProfit);
@@ -531,59 +564,44 @@ function calculate(){
   const table = document.getElementById("annualTable");
   table.innerHTML = "";
 
-  for(let i=1;i<=12;i++){
+  for(let i = 1; i <= 12; i++){
     const row = monthlyData[i] || {};
     const tr = document.createElement("tr");
 
     tr.innerHTML = `
       <td>${i}月</td>
-      <td>${yen(row.sales||0)}</td>
-      <td>${yen(row.purchase||0)}</td>
-      <td>${yen(row.cost||0)}</td>
-      <td>${yen(row.fee||0)}</td>
-      <td>${yen(row.shipping||0)}</td>
-      <td>${yen(row.expense||0)}</td>
+      <td>${yen(row.sales || 0)}</td>
+      <td>${yen(row.purchase || 0)}</td>
+      <td>${yen(row.cost || 0)}</td>
+      <td>${yen(row.fee || 0)}</td>
+      <td>${yen(row.shipping || 0)}</td>
+      <td>${yen(row.expense || 0)}</td>
     `;
 
     table.appendChild(tr);
   }
 }
 
-document.getElementById("saveMonth").addEventListener("click",()=>{
-  saveCurrentMonth();
-  saveToCloud();
-  alert(currentMonth+"月のデータを保存しました");
+// 再読み込みボタン
+refreshButton.addEventListener("click", () => {
+  refreshAggregates();
 });
 
-document.getElementById("clearMonth").addEventListener("click",()=>{
-  if(!confirm(currentMonth+"月の入力を削除しますか？")) return;
-
-  delete monthlyData[currentMonth];
-
-  saveData();
-  renderMonths();
-  selectMonth(currentMonth);
-  calculate();
-});
-
-fields.forEach(field=>{
-  document.getElementById(field).addEventListener("input",()=>{
-    saveCurrentMonth();
-  });
-});
-
-["openingStock","closingStock"].forEach(id=>{
-  document.getElementById(id).addEventListener("input",()=>{
+// 在庫高の変更を保存
+["openingStock", "closingStock"].forEach(id => {
+  document.getElementById(id).addEventListener("input", () => {
     saveData();
     calculate();
   });
 });
 
-yearSelect.addEventListener("change",()=>{
+// 年度変更
+yearSelect.addEventListener("change", () => {
   currentMonth = 1;
   loadData();
 });
 
+// 初期起動
 (async function(){
   const isAdmin = await requireAdmin();
 
