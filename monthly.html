@@ -181,6 +181,46 @@ th{
       id="salesMonth"
       class="date-input"
     >
+    
+<div class="summary">
+
+  <div class="summary-card">
+    <div class="summary-label">売上</div>
+    <div class="summary-value" id="totalSales">¥0</div>
+  </div>
+
+  <div class="summary-card">
+    <div class="summary-label">販売数</div>
+    <div class="summary-value" id="totalQty">0</div>
+  </div>
+
+  <div class="summary-card">
+    <div class="summary-label">注文数</div>
+    <div class="summary-value" id="totalOrders">0</div>
+  </div>
+
+  <div class="summary-card">
+    <div class="summary-label">粗利益</div>
+    <div class="summary-value" id="totalProfit">¥0</div>
+  </div>
+
+  <div class="summary-card">
+    <div class="summary-label">値引き</div>
+    <div class="summary-value" id="totalDiscount">¥0</div>
+  </div>
+
+  <div class="summary-card">
+    <div class="summary-label">販売原価</div>
+    <div class="summary-value" id="totalCost">¥0</div>
+  </div>
+
+  <div class="summary-card">
+    <div class="summary-label">送料累計</div>
+    <div class="summary-value" id="totalShipping">¥0</div>
+  </div>
+
+</div>
+
   </div>
   </div>
 
@@ -348,6 +388,13 @@ async function loadMonthlySales(){
 
   monthlyTable.innerHTML = "";
 
+let totalSales = 0;
+let totalQty = 0;
+let totalProfit = 0;
+let totalDiscount = 0;
+let totalCost = 0;
+let totalShipping = 0;
+
 
   (data || []).forEach(sale => {
 
@@ -371,6 +418,18 @@ async function loadMonthlySales(){
       costTotal -
       shippingTotal -
       mercariFee;
+
+totalSales += saleTotal;
+
+totalQty +=
+  sale.is_set && Array.isArray(sale.set_items)
+    ? sale.set_items.length
+    : Number(sale.quantity || 1);
+
+totalProfit += profit;
+totalDiscount += Number(sale.discount || 0);
+totalCost += costTotal;
+totalShipping += shippingTotal;
 
 
     const dateParts =
@@ -455,6 +514,27 @@ async function loadMonthlySales(){
     (data || []).length === 0
       ? "block"
       : "none";
+
+document.getElementById("totalSales").textContent =
+  "¥" + totalSales.toLocaleString();
+
+document.getElementById("totalQty").textContent =
+  totalQty.toLocaleString();
+
+document.getElementById("totalOrders").textContent =
+  (data || []).length.toLocaleString();
+
+document.getElementById("totalProfit").textContent =
+  "¥" + totalProfit.toLocaleString();
+
+document.getElementById("totalDiscount").textContent =
+  "¥" + totalDiscount.toLocaleString();
+
+document.getElementById("totalCost").textContent =
+  "¥" + totalCost.toLocaleString();
+
+document.getElementById("totalShipping").textContent =
+  "¥" + totalShipping.toLocaleString();
 
 }
 
