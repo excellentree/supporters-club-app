@@ -109,6 +109,9 @@ th{background:#f5f5f5}
    <input type="number" id="expense" min="0" placeholder="0">
   </div>
   <button class="btn" id="refreshData">売上・経費を再読み込み</button>
+  <button class="btn secondary" id="resetMonth">
+  この月を自動集計に戻す
+</button>
 <p class="note">
   売上・経費管理のデータから自動集計されます。
   金額を手入力・修正した月は、その内容を保存して自動集計から保護します。
@@ -511,9 +514,15 @@ function renderMonths(){
       Number(monthlyData[i]?.[field] || 0) !== 0
     );
 
-    if(hasData){
-      button.classList.add("saved");
-    }
+   if(hasData){
+  button.classList.add("saved");
+}
+
+if(monthlyData[i]?._manual){
+  button.textContent = i + "月 ✎";
+}else{
+  button.textContent = i + "月";
+}
 
     button.addEventListener("click", () => {
       currentMonth = i;
@@ -632,6 +641,22 @@ function calculate(){
 // 再読み込みボタン
 refreshButton.addEventListener("click", () => {
   refreshAggregates();
+});
+ // 選択中の月を自動集計に戻す
+document.getElementById("resetMonth").addEventListener("click", async () => {
+
+  if(!monthlyData[currentMonth]?._manual){
+    alert("この月は手入力になっていません。");
+    return;
+  }
+
+  if(!confirm(currentMonth + "月を自動集計に戻しますか？")){
+    return;
+  }
+
+  delete monthlyData[currentMonth]._manual;
+
+  await refreshAggregates();
 });
 
 // 在庫高の変更を保存
