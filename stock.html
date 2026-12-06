@@ -426,7 +426,16 @@ function updateStockSummary(){
 
   const getStock = list =>
     list.reduce((sum, p) => sum + Number(p.stock || 0), 0);
+  // 全商品の在庫金額を計算
+  const totalInventoryValue = products.reduce((sum, p) => {
+    const stock = Number(p.stock || 0);
+    const cost = Number(p.average_cost || 0);
 
+    return sum + (stock * cost);
+  }, 0);
+
+  document.getElementById("totalInventoryValue").textContent =
+    "¥" + totalInventoryValue.toLocaleString("ja-JP");
   const soccerwe = products.filter(
     p => p.category === "soccerwe"
   );
