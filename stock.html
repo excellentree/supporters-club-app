@@ -475,6 +475,8 @@ function updateStockSummary(){
 
   document.getElementById("totalInventoryValue").textContent =
     "¥" + totalInventoryValue.toLocaleString("ja-JP");
+  document.getElementById("yearEndInventoryValue").textContent =
+  "¥" + totalInventoryValue.toLocaleString("ja-JP");
   const soccerwe = products.filter(
     p => p.category === "soccerwe"
   );
