@@ -230,7 +230,7 @@ function saveLocalData(){
 }
 
 async function saveToCloud(){
-  if(!cloudReady || loadingData) return;
+if(!cloudReady) return;
 
   const payload = {
     tax_year: Number(yearSelect.value),
