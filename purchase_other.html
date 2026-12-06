@@ -192,10 +192,11 @@ function setBusy(value){
   busy = value;
 
   [
-    "categorySelect",
-    "nameSelect",
-    "purchaseQuantity",
-    "purchaseAmount",
+   "categorySelect",
+"nameSelect",
+"purchaseDate",
+"purchaseQuantity",
+"purchaseAmount",
     "calculateButton",
     "reloadButton",
     "confirmButton",
@@ -507,11 +508,21 @@ async function confirmPurchase(){
   if(busy || loading || !calculatedResult) return;
 
   const result = calculatedResult;
+const purchaseDate = $("purchaseDate").value;
 
+if(!purchaseDate){
+  showStatus("仕入日を入力してください。");
+  return;
+}
   const message =
-    "以下の内容で平均原価を更新します。\n\n" +
-    "カテゴリー：" + result.category + "\n" +
-    "商品名：" + result.name + "\n" +
+
+  "以下の内容で平均原価を更新します。\n\n" +
+
+  "仕入日：" + purchaseDate + "\n" +
+
+  "カテゴリー：" + result.category + "\n" +
+
+  "商品名：" + result.name + "\n" +
     "対象商品数：" + result.productCount + "件\n" +
     "現在の在庫：" + count(result.stock) + "\n" +
     "現在の平均原価：" + yen(result.averageCost) + "\n" +
@@ -569,12 +580,7 @@ async function confirmPurchase(){
         "更新対象の商品数が一致しません。データを確認してください。"
       );
     }
-// 仕入日を確認
-const purchaseDate = $("purchaseDate").value;
 
-if(!purchaseDate){
-  throw new Error("仕入日を入力してください。");
-}
 
 // 仕入れ履歴をSupabaseに保存
 const { error: historyError } = await db
