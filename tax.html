@@ -407,12 +407,23 @@ async function refreshAggregates(){
         result[month].sales * 0.10;
     }
 
-    monthlyData = result;
+  // 手入力した月は維持し、それ以外は自動集計
+const merged = {};
 
-    saveLocalData();
-    renderMonths();
-    selectMonth(currentMonth);
-    calculate();
+for(let month = 1; month <= 12; month++){
+  if(monthlyData[month]?._manual){
+    merged[month] = monthlyData[month];
+  }else{
+    merged[month] = result[month];
+  }
+}
+
+monthlyData = merged;
+
+saveLocalData();
+renderMonths();
+selectMonth(currentMonth);
+calculate();
 
     await saveToCloud();
 
@@ -438,7 +449,15 @@ async function loadData(){
   cloudReady = false;
 
   const localStock = getLocalStock();
+let localMonthlyData = {};
 
+try{
+  localMonthlyData = JSON.parse(
+    localStorage.getItem(storageKey()) || "{}"
+  );
+}catch(e){
+  localMonthlyData = {};
+}
   const { data, error } = await db
     .from("tax_reports")
     .select("*")
@@ -453,6 +472,7 @@ async function loadData(){
   }
 
   if(data){
+   monthlyData = data.monthly_data || {};
     document.getElementById("openingStock").value =
       data.opening_stock ?? "";
 
@@ -515,7 +535,33 @@ function selectMonth(month){
       monthlyData[month]?.[field] ?? 0;
   });
 }
+// 月別入力を手入力として保存
+fields.forEach(field => {
+  document.getElementById(field).addEventListener("change", () => {
 
+    if(!monthlyData[currentMonth]){
+      monthlyData[currentMonth] = {
+        sales: 0,
+        purchase: 0,
+        cost: 0,
+        fee: 0,
+        shipping: 0,
+        expense: 0
+      };
+    }
+
+    fields.forEach(name => {
+      monthlyData[currentMonth][name] =
+        Math.max(0, Number(document.getElementById(name).value) || 0);
+    });
+
+    monthlyData[currentMonth]._manual = true;
+
+    saveData();
+    renderMonths();
+    calculate();
+  });
+});
 function calculate(){
   const totals = {
     sales: 0,
