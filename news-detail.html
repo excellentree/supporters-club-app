@@ -252,7 +252,7 @@ async function loadNews(){
 
     const {data,error} = await sb
       .from("transfer_news")
-      .select("news_date,category,message,detail")
+     .select("news_date,category,message,detail,feature_url")
       .eq("id",1)
       .maybeSingle();
 
@@ -263,7 +263,13 @@ async function loadNews(){
         "現在、公開されているNEWSはありません。";
       return;
     }
+// SPECIAL FEATUREなら指定ページへ移動
+if(data.category === "special" && data.feature_url){
 
+  window.location.href = data.feature_url;
+  return;
+
+}
     const category =
       categories[data.category] || {
         emoji:"📰",
