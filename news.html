@@ -507,6 +507,7 @@ async function loadNews(){
   newsDate.value = data.news_date || "";
   newsMessage.value = data.message || "";
 　newsDetail.value = data.detail || "";
+  featureUrl.value = data.feature_url || "";
   if(categories[data.category]){
 
     selectedCategory = data.category;
