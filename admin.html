@@ -871,6 +871,8 @@ if(editingProductId){
       base:selectedBase,
       image_url:uploadedImageUrl,
       name:document.getElementById("nameInput").value,
+      name_en:document.getElementById("nameEnInput").value.trim(),
+　　　　order_series:document.getElementById("orderSeriesInput").value.trim(),
       version:document.getElementById("versionInput").value,
       model:document.getElementById("modelInput").value,
       price:Number(document.getElementById("priceInput").value),
@@ -904,7 +906,8 @@ if(editingProductId){
     .insert([{
       image_url:uploadedImageUrl,
       name:document.getElementById("nameInput").value,
-      version:document.getElementById("versionInput").value,
+      name_en:document.getElementById("nameEnInput").value.trim(),
+order_series:document.getElementById("orderSeriesInput").value.trim(),version:document.getElementById("versionInput").value,
       model:document.getElementById("modelInput").value,
       base:selectedBase,
       price:Number(document.getElementById("priceInput").value),
