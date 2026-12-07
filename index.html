@@ -1086,7 +1086,16 @@ document.getElementById("transferNewsText").innerHTML = `
   <div class="newsArrow">›</div>
 `;
 
-document.getElementById("transferNews").style.display = "block";
+
+const newsLink = document.getElementById("transferNews");
+
+newsLink.href =
+  data.category === "special" && data.feature_url
+    ? data.feature_url
+    : "news-detail.html";
+
+newsLink.style.display = "block";
+
 
 }
 
