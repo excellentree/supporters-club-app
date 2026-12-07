@@ -946,6 +946,8 @@ if(error){
   document.getElementById("imagePreview").style.display="none";
 
   document.getElementById("nameInput").value="";
+  document.getElementById("nameEnInput").value="";
+document.getElementById("orderSeriesInput").value="";
   document.getElementById("versionInput").value="";
   document.getElementById("modelInput").value="";
   document.getElementById("priceInput").value="";
@@ -1226,7 +1228,8 @@ if(regionButtonId){
 
 }
   document.getElementById("nameInput").value=data.name||"";
-  document.getElementById("versionInput").value=data.version||"";
+ document.getElementById("nameEnInput").value=data.name_en||"";
+document.getElementById("orderSeriesInput").value=data.order_series||""; document.getElementById("versionInput").value=data.version||"";
   document.getElementById("modelInput").value=data.model||"";
   document.getElementById("priceInput").value=data.price||"";
 　document.getElementById("averageCostInput").value = data.average_cost ?? "";
