@@ -628,7 +628,24 @@ async function loadFeatures(){
     }
 
     currentIndex = 0;
+
+const params = new URLSearchParams(location.search);
+const targetSlug = params.get("feature");
+
+if(targetSlug){
+  const targetFeature = features.find(
+    feature => feature.slug === targetSlug
+  );
+
+  if(targetFeature){
+    currentIndex = features.indexOf(targetFeature);
     renderSlider();
+    openFeature(targetFeature);
+    return;
+  }
+}
+
+renderSlider();
 
   }catch(error){
     $("track").innerHTML = `
