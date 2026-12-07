@@ -281,7 +281,12 @@ textarea{
     id="newsDetail"
     placeholder="詳細ページに表示する内容を入力してください。"
     style="min-height:220px;"></textarea>
+<label for="featureUrl">✨ FEATURE PAGE URL</label>
 
+<input
+  type="url"
+  id="featureUrl"
+  placeholder="例：https://example.com/ballondor.html">
   <div class="preview">
     <div class="previewTitle">LIVE PREVIEW</div>
     <div class="previewLine" id="previewLine">
@@ -384,6 +389,8 @@ const newsMessage =
   document.getElementById("newsMessage");
 const newsDetail =
   document.getElementById("newsDetail");
+const featureUrl =
+  document.getElementById("featureUrl");
 const saveButton =
   document.getElementById("saveButton");
 
@@ -557,7 +564,7 @@ saveButton.addEventListener("click",async()=>{
 
     
 const detail = newsDetail.value.trim();
-
+const feature_url = featureUrl.value.trim();
 const {error} = await sb
   .from("transfer_news")
   .upsert({
@@ -566,6 +573,7 @@ const {error} = await sb
     category:selectedCategory,
     message:message,
     detail:detail,
+    feature_url:feature_url,
     updated_at:new Date().toISOString()
   },{
     onConflict:"id"
