@@ -378,7 +378,13 @@ function disconnect(){
 
   resetGallery();
   resetFeatureImageGallery();
+resetBannerImageGallery();
 
+banners = [];
+editingBannerIndex = null;
+
+$("bannerList").innerHTML = "";
+resetBannerForm();
   $("featureList").innerHTML = "";
 
   setStatus("connectionStatus","切断しました");
@@ -841,8 +847,9 @@ async function loadBannerImages(reset=false){
   }catch(error){
     setStatus("bannerImageStatus","画像取得失敗："+error.message,"error");
   }finally{
-    bannerImageLoading = false;
-  }
+  bannerImageLoading = false;
+  $("nextBannerImagesButton").disabled = !bannerImageHasMore;
+}
 }
 
 function addBannerImageCard(object){
