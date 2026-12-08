@@ -869,6 +869,221 @@ function showCoverPreview(key,url){
 }
 
 // --------------------------------
+// バナー一覧取得・表示
+// --------------------------------
+
+async function loadBanners(){
+  if(!connected) return;
+
+  try{
+    const data = await apiFetch("/admin-banners");
+
+    banners = data.banners || [];
+    renderBannerList();
+
+    setStatus(
+      "bannerStatus",
+      `バナーを${banners.length}件読み込みました`,
+      "success"
+    );
+  }catch(error){
+    setStatus("bannerStatus","取得失敗："+error.message,"error");
+  }
+}
+
+function renderBannerList(){
+  const container = $("bannerList");
+  container.innerHTML = "";
+
+  if(!banners.length){
+    container.textContent = "登録済みバナーはありません";
+    return;
+  }
+
+  banners.slice()
+    .sort((a,b)=>Number(a.sortOrder)-Number(b.sortOrder))
+    .forEach((banner,index)=>{
+      const item = document.createElement("div");
+      item.className = "feature-item";
+
+      const title = document.createElement("strong");
+      title.textContent = `バナー ${index+1}`;
+
+      const key = document.createElement("p");
+      key.textContent = "画像："+banner.imageKey;
+
+      const link = document.createElement("p");
+      link.textContent = "リンク："+(banner.linkUrl || "設定なし");
+
+      const order = document.createElement("p");
+      order.textContent = "表示順："+banner.sortOrder;
+
+      const publish = document.createElement("p");
+      publish.textContent = banner.published ? "公開中" : "非公開";
+
+      const buttons = document.createElement("div");
+      buttons.className = "row";
+
+      const editButton = document.createElement("button");
+      editButton.className = "secondary";
+      editButton.textContent = "編集";
+      editButton.onclick = ()=>editBanner(index);
+
+      const deleteButton = document.createElement("button");
+      deleteButton.className = "danger";
+      deleteButton.textContent = "削除";
+      deleteButton.onclick = ()=>deleteBanner(index);
+
+      buttons.append(editButton,deleteButton);
+      item.append(title,key,link,order,publish,buttons);
+      container.appendChild(item);
+    });
+}
+
+// --------------------------------
+// バナー編集
+// --------------------------------
+
+function editBanner(index){
+  const banner = banners[index];
+  if(!banner) return;
+
+  editingBannerIndex = index;
+
+  $("bannerImageKey").value = banner.imageKey || "";
+  $("bannerLinkUrl").value = banner.linkUrl || "";
+  $("bannerSortOrder").value = Number(banner.sortOrder) || 0;
+  $("bannerPublished").checked = Boolean(banner.published);
+
+  $("bannerPreviewImage").src = banner.imageKey
+    ? API + "/image/" + encodeKeyPath(banner.imageKey)
+    : "";
+
+  $("bannerPreviewText").textContent =
+    banner.imageKey || "画像未選択";
+
+  setStatus("bannerStatus","バナーを編集中","success");
+}
+
+// --------------------------------
+// バナー新規作成
+// --------------------------------
+
+function resetBannerForm(){
+  editingBannerIndex = null;
+
+  $("bannerImageKey").value = "";
+  $("bannerLinkUrl").value = "";
+  $("bannerSortOrder").value = "0";
+  $("bannerPublished").checked = false;
+
+  $("bannerPreviewImage").src = "";
+  $("bannerPreviewText").textContent = "画像未選択";
+
+  setStatus("bannerStatus","新規バナー");
+}
+
+// --------------------------------
+// バナー保存
+// --------------------------------
+
+async function saveBanner(){
+  if(!connected){
+    setStatus("bannerStatus","先に接続してください","error");
+    return;
+  }
+
+  const imageKey = $("bannerImageKey").value.trim();
+  const linkUrl = $("bannerLinkUrl").value.trim();
+  const sortOrder = Number($("bannerSortOrder").value);
+  const published = $("bannerPublished").checked;
+
+  if(!imageKey){
+    setStatus("bannerStatus","バナー画像を選択してください","error");
+    return;
+  }
+
+  if(!Number.isFinite(sortOrder)){
+    setStatus("bannerStatus","表示順が正しくありません","error");
+    return;
+  }
+
+  const banner = {
+    imageKey,
+    linkUrl,
+    sortOrder,
+    published
+  };
+
+  const nextBanners = [...banners];
+
+  if(editingBannerIndex !== null){
+    nextBanners[editingBannerIndex] = banner;
+  }else{
+    nextBanners.push(banner);
+  }
+
+  try{
+    setStatus("bannerStatus","保存中...");
+
+    const result = await apiFetch("/admin-banners",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({banners:nextBanners})
+    });
+
+    banners = nextBanners;
+    renderBannerList();
+
+    setStatus(
+      "bannerStatus",
+      `保存しました（${result.count}件）`,
+      "success"
+    );
+
+    resetBannerForm();
+  }catch(error){
+    setStatus("bannerStatus","保存失敗："+error.message,"error");
+  }
+}
+
+// --------------------------------
+// バナー削除
+// --------------------------------
+
+async function deleteBanner(index){
+  const banner = banners[index];
+  if(!banner) return;
+
+  if(!confirm("このバナーを削除しますか？")) return;
+
+  const nextBanners = banners.filter((_,i)=>i!==index);
+
+  try{
+    const result = await apiFetch("/admin-banners",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({banners:nextBanners})
+    });
+
+    banners = nextBanners;
+    renderBannerList();
+
+    if(editingBannerIndex === index){
+      resetBannerForm();
+    }
+
+    setStatus(
+      "bannerStatus",
+      `削除しました（${result.count}件）`,
+      "success"
+    );
+  }catch(error){
+    setStatus("bannerStatus","削除失敗："+error.message,"error");
+  }
+}
+
+// --------------------------------
 // 特集一覧
 // --------------------------------
 
