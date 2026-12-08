@@ -185,6 +185,58 @@ JPG / PNG / WEBP / GIF 対応。1ファイル10MB以下。
 <div id="featureList" class="feature-list"></div>
 </section>
 
+<section>
+  <h2>⑥ ヘッダースライダー管理</h2>
+
+  <p class="note">
+    トップページに表示するバナー画像を管理します。
+  </p>
+
+  <label>バナー画像</label>
+  <div id="bannerImagePreview" class="cover-preview">
+    <img id="bannerPreviewImage" alt="バナー画像">
+    <span id="bannerPreviewText">画像未選択</span>
+  </div>
+
+  <input id="bannerImageKey" type="hidden">
+
+  <button class="secondary" onclick="loadBannerImages(true)">
+    バナー画像を選択
+  </button>
+
+  <div id="bannerImageStatus" class="status"></div>
+  <div id="bannerImageGallery" class="gallery"></div>
+
+  <label for="bannerLinkUrl">リンク先URL</label>
+  <input
+    id="bannerLinkUrl"
+    type="url"
+    placeholder="https://example.com/"
+  >
+
+  <label for="bannerSortOrder">表示順</label>
+  <input id="bannerSortOrder" type="number" value="0">
+
+  <label class="checkbox-line">
+    <input id="bannerPublished" type="checkbox">
+    公開する
+  </label>
+
+  <div class="row" style="margin-top:14px">
+    <button onclick="saveBanner()">バナーを保存</button>
+    <button class="secondary" onclick="resetBannerForm()">新規作成</button>
+  </div>
+
+  <div id="bannerStatus" class="status"></div>
+
+  <hr>
+
+  <h3>登録済みバナー</h3>
+  <button class="secondary" onclick="loadBanners()">一覧を更新</button>
+
+  <div id="bannerList" class="feature-list"></div>
+</section>
+
 </div>
 
 <script>
@@ -204,7 +256,9 @@ let featureImageLoading = false;
 
 let features = [];
 let editingFeatureSlug = null;
-
+let banners = [];
+let editingBannerIndex = null;
+ 
 function $(id){
   return document.getElementById(id);
 }
@@ -714,6 +768,99 @@ function addFeatureImageCard(object){
 
   card.append(image,key,selectButton);
   $("featureImageGallery").appendChild(card);
+}
+
+// --------------------------------
+// バナー画像選択：10枚ずつ
+// --------------------------------
+
+let bannerImageCursor = null;
+let bannerImageHasMore = false;
+let bannerImageLoading = false;
+
+function resetBannerImageGallery(){
+  bannerImageCursor = null;
+  bannerImageHasMore = false;
+  bannerImageLoading = false;
+
+  $("bannerImageGallery").innerHTML = "";
+}
+
+async function loadBannerImages(reset=false){
+  if(!connected){
+    setStatus("bannerImageStatus","先に接続してください","error");
+    return;
+  }
+
+  if(bannerImageLoading) return;
+
+  if(reset){
+    resetBannerImageGallery();
+  }
+
+  if(!reset && !bannerImageHasMore) return;
+
+  bannerImageLoading = true;
+
+  try{
+    const params = new URLSearchParams();
+    params.set("prefix",currentFolder());
+    params.set("limit",String(PAGE_SIZE));
+
+    if(bannerImageCursor){
+      params.set("cursor",bannerImageCursor);
+    }
+
+    setStatus("bannerImageStatus","画像を読み込み中...");
+
+    const data = await apiFetch("/list?"+params.toString());
+
+    const objects = (data.objects || []).filter(object=>
+      /\.(jpg|jpeg|png|webp|gif)$/i.test(object.key)
+    );
+
+    $("bannerImageGallery").innerHTML = "";
+
+    objects.forEach(addBannerImageCard);
+
+    bannerImageCursor = data.cursor || null;
+    bannerImageHasMore = Boolean(data.truncated);
+
+    setStatus("bannerImageStatus",`${objects.length}枚読み込みました`,"success");
+  }catch(error){
+    setStatus("bannerImageStatus","画像取得失敗："+error.message,"error");
+  }finally{
+    bannerImageLoading = false;
+  }
+}
+
+function addBannerImageCard(object){
+  const card = document.createElement("div");
+  card.className = "image-card";
+
+  const image = document.createElement("img");
+  image.loading = "lazy";
+  image.src = object.url;
+  image.alt = object.key;
+
+  const key = document.createElement("div");
+  key.className = "image-key";
+  key.textContent = object.key;
+
+  const selectButton = document.createElement("button");
+  selectButton.className = "small";
+  selectButton.textContent = "バナーに選択";
+
+  selectButton.onclick = ()=>{
+    $("bannerImageKey").value = object.key;
+    $("bannerPreviewImage").src = object.url;
+    $("bannerPreviewText").textContent = object.key;
+
+    setStatus("bannerImageStatus","バナー画像を選択しました","success");
+  };
+
+  card.append(image,key,selectButton);
+  $("bannerImageGallery").appendChild(card);
 }
 
 function showCoverPreview(key,url){
