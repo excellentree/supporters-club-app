@@ -200,9 +200,20 @@ JPG / PNG / WEBP / GIF 対応。1ファイル10MB以下。
 
   <input id="bannerImageKey" type="hidden">
 
+<div class="row">
   <button class="secondary" onclick="loadBannerImages(true)">
     バナー画像を選択
   </button>
+
+  <button
+    id="nextBannerImagesButton"
+    class="secondary"
+    onclick="loadBannerImages(false)"
+    disabled
+  >
+    次の10枚
+  </button>
+</div>
 
   <div id="bannerImageStatus" class="status"></div>
   <div id="bannerImageGallery" class="gallery"></div>
@@ -348,7 +359,7 @@ async function connect(){
     resetFeatureImageGallery();
 
     await loadFeatures();
-
+   　await loadBanners();
     setStatus("connectionStatus","接続しました","success");
   }catch(error){
     connected = false;
@@ -891,6 +902,7 @@ async function loadBanners(){
   }
 }
 
+
 function renderBannerList(){
   const container = $("bannerList");
   container.innerHTML = "";
@@ -900,14 +912,20 @@ function renderBannerList(){
     return;
   }
 
-  banners.slice()
-    .sort((a,b)=>Number(a.sortOrder)-Number(b.sortOrder))
-    .forEach((banner,index)=>{
+  banners
+    .map((banner,originalIndex)=>({
+      banner,
+      originalIndex
+    }))
+    .sort((a,b)=>
+      Number(a.banner.sortOrder)-Number(b.banner.sortOrder)
+    )
+    .forEach(({banner,originalIndex},displayIndex)=>{
       const item = document.createElement("div");
       item.className = "feature-item";
 
       const title = document.createElement("strong");
-      title.textContent = `バナー ${index+1}`;
+      title.textContent = `バナー ${displayIndex+1}`;
 
       const key = document.createElement("p");
       key.textContent = "画像："+banner.imageKey;
@@ -927,18 +945,19 @@ function renderBannerList(){
       const editButton = document.createElement("button");
       editButton.className = "secondary";
       editButton.textContent = "編集";
-      editButton.onclick = ()=>editBanner(index);
+      editButton.onclick = ()=>editBanner(originalIndex);
 
       const deleteButton = document.createElement("button");
       deleteButton.className = "danger";
       deleteButton.textContent = "削除";
-      deleteButton.onclick = ()=>deleteBanner(index);
+      deleteButton.onclick = ()=>deleteBanner(originalIndex);
 
       buttons.append(editButton,deleteButton);
       item.append(title,key,link,order,publish,buttons);
       container.appendChild(item);
     });
 }
+
 
 // --------------------------------
 // バナー編集
