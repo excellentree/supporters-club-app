@@ -1855,11 +1855,21 @@ ${getCartOrder(p.id) ? `<span class="cartOrderBadge">${circledNumber(getCartOrde
           </div>
 
         </div>
-　　　　　${Number(p.stock) <= 0 ? `
-<div style="color:#e00000;font-weight:bold;font-size:18px;margin:10px 0;">
-🔴 SOLD OUT
+　　　　　
+${Number(p.stock) <= 0 ? `
+<div style="
+  color:#9a7415;
+  font-weight:800;
+  font-size:17px;
+  margin:10px 0;
+  display:flex;
+  align-items:center;
+  gap:7px;
+">
+  🔎 現在、お探ししています
 </div>
 ` : ""}
+
         <button
           class="add"
           onclick='add(${JSON.stringify(p)}, this)'>
