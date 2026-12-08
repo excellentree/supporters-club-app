@@ -821,7 +821,7 @@ async function loadBannerImages(reset=false){
 
   try{
     const params = new URLSearchParams();
-    params.set("prefix",currentFolder());
+   params.set("prefix","banners/");
     params.set("limit",String(PAGE_SIZE));
 
     if(bannerImageCursor){
