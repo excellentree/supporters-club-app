@@ -107,6 +107,20 @@ h1 {
   opacity: 0.5;
   cursor: default;
 }
+.forgot-link {
+  display: block;
+  margin: 18px auto 0;
+  color: #c6a64b;
+  font-size: 13px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+.forgot-link:disabled {
+  opacity: 0.5;
+}
 .warning {
   margin-top: 23px;
   color: #777777;
@@ -164,6 +178,14 @@ h1 {
       </button>
     </div>
 
+    <button
+      type="button"
+      id="forgotButton"
+      class="forgot-link"
+    >
+      パスワードを忘れた方はこちら
+    </button>
+
     <div class="warning">
       ※ 管理者専用ログイン画面です。
     </div>
@@ -176,6 +198,7 @@ const loginCard = document.getElementById("loginCard");
 const emailInput = document.getElementById("emailInput");
 const passwordInput = document.getElementById("passwordInput");
 const loginButton = document.getElementById("loginButton");
+const forgotButton = document.getElementById("forgotButton");
 
 function setMessage(text) {
   message.textContent = text;
@@ -262,7 +285,47 @@ async function login() {
   }
 }
 
+// パスワード再設定メールを送信
+async function sendPasswordReset() {
+  if (forgotButton.disabled) return;
+
+  const email = emailInput.value.trim();
+
+  if (!email) {
+    showError("先にメールアドレスを入力してください。");
+    emailInput.focus();
+    return;
+  }
+
+  forgotButton.disabled = true;
+  forgotButton.textContent = "送信中...";
+  setMessage("再設定メールを送信しています...");
+
+  try {
+    const { error } = await sb.auth.resetPasswordForEmail(email, {
+      redirectTo:
+        "https://excellentree.github.io/supporters-club-app/update-password.html"
+    });
+
+    if (error) throw error;
+
+    setMessage(
+      "再設定メールを送信しました。メールをご確認ください。"
+    );
+
+  } catch (error) {
+    console.error(error);
+    showError(
+      "メールを送信できませんでした。時間をおいて再度お試しください。"
+    );
+  } finally {
+    forgotButton.disabled = false;
+    forgotButton.textContent = "パスワードを忘れた方はこちら";
+  }
+}
+
 loginButton.addEventListener("click", login);
+forgotButton.addEventListener("click", sendPasswordReset);
 
 passwordInput.addEventListener("keydown", event => {
   if (event.key === "Enter") login();
