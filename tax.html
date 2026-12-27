@@ -779,23 +779,24 @@ document.getElementById("backupButton")
 
 });
 
+
 document.getElementById("pdfButton").addEventListener("click", async () => {
 
-  const button = document.getElementById("pdfButton");
+  // iPhoneのポップアップ制限対策
+  const win = window.open("", "_blank");
 
-  if(!cloudReady || loadingData){
-    alert("データの読み込みが完了してから実行してください。");
+  if(!win){
+    alert("ポップアップを許可してください。");
     return;
   }
 
+  const button = document.getElementById("pdfButton");
   button.disabled = true;
   button.textContent = "PDF作成中...";
 
-  try{
-
+  try {
     const year = Number(yearSelect.value);
 
-    // 最新の保存データを取得
     const { data, error } = await db
       .from("tax_reports")
       .select("*")
@@ -803,24 +804,21 @@ document.getElementById("pdfButton").addEventListener("click", async () => {
       .maybeSingle();
 
     if(error) throw error;
-    if(!data) throw new Error("対象年度のデータがありません。");
+    if(!data) throw new Error("保存データがありません。");
 
     const rows = data.monthly_data || {};
 
-    const totals = {
-      sales: 0,
-      purchase: 0,
-      cost: 0,
-      fee: 0,
-      shipping: 0,
-      expense: 0
-    };
+    const keys = [
+      "sales", "purchase", "cost",
+      "fee", "shipping", "expense"
+    ];
+
+    const totals = {};
+    keys.forEach(k => totals[k] = 0);
 
     for(let i = 1; i <= 12; i++){
-      const row = rows[i] || {};
-
-      Object.keys(totals).forEach(key => {
-        totals[key] += Number(row[key] || 0);
+      keys.forEach(k => {
+        totals[k] += Number(rows[i]?.[k] || 0);
       });
     }
 
@@ -832,107 +830,240 @@ document.getElementById("pdfButton").addEventListener("click", async () => {
     const finalProfit =
       grossProfit - totals.fee - totals.shipping - totals.expense;
 
-    const { jsPDF } = window.jspdf;
+    const yen = n =>
+      "¥" + Math.round(n).toLocaleString("ja-JP");
 
-    const doc = new jsPDF({
-      orientation: "portrait",
-      unit: "mm",
-      format: "a4"
-    });
+    const summary = [
+      ["年間売上", totals.sales],
+      ["年間仕入高", totals.purchase],
+      ["販売原価（参考）", totals.cost],
+      ["手数料合計", totals.fee],
+      ["送料合計", totals.shipping],
+      ["その他経費", totals.expense],
+      ["期首在庫高", opening],
+      ["期末在庫高", closing],
+      ["売上原価", costOfSales],
+      ["粗利益", grossProfit]
+    ];
 
-    const yen = value =>
-      "¥" + Math.round(value).toLocaleString("ja-JP");
+    const summaryHTML = summary.map(item => `
+      <tr>
+        <td>${item[0]}</td>
+        <td>${yen(item[1])}</td>
+      </tr>
+    `).join("");
 
-    // 英数字のみで表示するタイトル
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(19);
-    doc.text("SUPPORTERS CULB", 14, 18);
+    const monthlyHTML = Array.from(
+      {length: 12},
+      (_, index) => {
+        const i = index + 1;
+        const r = rows[i] || {};
 
-    doc.setFontSize(11);
-    doc.text(year + " TAX REPORT", 14, 26);
-
-    doc.setFontSize(14);
-    doc.text("Annual Summary", 14, 39);
-
-    doc.autoTable({
-      startY: 45,
-      head: [["Item", "Amount"]],
-      body: [
-        ["Annual Sales", yen(totals.sales)],
-        ["Annual Purchases", yen(totals.purchase)],
-        ["Cost of Sales", yen(costOfSales)],
-        ["Cost Reference", yen(totals.cost)],
-        ["Fees", yen(totals.fee)],
-        ["Shipping", yen(totals.shipping)],
-        ["Other Expenses", yen(totals.expense)],
-        ["Opening Stock", yen(opening)],
-        ["Closing Stock", yen(closing)],
-        ["Gross Profit", yen(grossProfit)],
-        ["Annual Profit", yen(finalProfit)]
-      ],
-      theme: "grid",
-      styles: {
-        font: "helvetica",
-        fontSize: 9,
-        cellPadding: 3
-      },
-      headStyles: {
-        fillColor: [30, 30, 30]
+        return `
+          <tr>
+            <td>${i}月</td>
+            <td>${yen(r.sales || 0)}</td>
+            <td>${yen(r.purchase || 0)}</td>
+            <td>${yen(r.cost || 0)}</td>
+            <td>${yen(r.fee || 0)}</td>
+            <td>${yen(r.shipping || 0)}</td>
+            <td>${yen(r.expense || 0)}</td>
+          </tr>
+        `;
       }
-    });
+    ).join("");
 
-    doc.addPage();
+    // GitHubにアップロードしたフォントを使用
+    const fontURL = new URL(
+      "./NotoSansJP[wght].ttf",
+      location.href
+    ).href;
 
-    doc.setFontSize(14);
-    doc.text("Monthly Details", 14, 18);
+    const html = `
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 
-    const monthlyRows = [];
+<style>
+@font-face {
+  font-family: NotoJP;
+  src: url("${fontURL}") format("truetype");
+  font-weight: 100 900;
+}
 
-    for(let i = 1; i <= 12; i++){
-      const row = rows[i] || {};
+* {
+  box-sizing: border-box;
+}
 
-      monthlyRows.push([
-        i + "",
-        yen(row.sales || 0),
-        yen(row.purchase || 0),
-        yen(row.cost || 0),
-        yen(row.fee || 0),
-        yen(row.shipping || 0),
-        yen(row.expense || 0)
-      ]);
-    }
+body {
+  margin: 0;
+  padding: 15mm;
+  color: #222;
+  font-family: NotoJP, sans-serif;
+  font-size: 11px;
+}
 
-    doc.autoTable({
-      startY: 25,
-      head: [[
-        "Month",
-        "Sales",
-        "Purchase",
-        "Cost",
-        "Fee",
-        "Shipping",
-        "Expense"
-      ]],
-      body: monthlyRows,
-      theme: "grid",
-      styles: {
-        font: "helvetica",
-        fontSize: 7,
-        cellPadding: 2
-      },
-      headStyles: {
-        fillColor: [30, 30, 30]
-      }
-    });
+h1 {
+  font-size: 23px;
+  margin: 0 0 5px;
+  letter-spacing: 1px;
+}
 
-    doc.save("SUPPORTERS_TAX_REPORT_" + year + ".pdf");
+.subtitle {
+  color: #888;
+  font-size: 10px;
+  margin-bottom: 25px;
+}
 
-    alert("PDFを保存しました！");
+h2 {
+  font-size: 16px;
+  border-bottom: 2px solid #222;
+  padding-bottom: 8px;
+  margin-top: 25px;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 12px;
+}
+
+th, td {
+  border: 1px solid #ddd;
+  padding: 9px 7px;
+  text-align: right;
+}
+
+th:first-child, td:first-child {
+  text-align: left;
+}
+
+th {
+  background: #222;
+  color: white;
+}
+
+.profit {
+  background: #f1f1f1;
+  padding: 18px;
+  margin-top: 20px;
+}
+
+.profit strong {
+  display: block;
+  font-size: 25px;
+  margin-top: 8px;
+}
+
+.page2 {
+  page-break-before: always;
+  break-before: page;
+}
+
+.footer {
+  margin-top: 30px;
+  color: #888;
+  font-size: 9px;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 0;
+}
+
+@media print {
+  body {
+    padding: 15mm;
+  }
+
+  .page2 {
+    page-break-before: always;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<h1>SUPPORTERS CULB</h1>
+<div class="subtitle">
+  TAX MANAGEMENT ／ ${year}年 確定申告用年間集計
+</div>
+
+<h2>年間集計</h2>
+
+<table>
+<thead>
+<tr>
+  <th>項目</th>
+  <th>金額</th>
+</tr>
+</thead>
+<tbody>
+${summaryHTML}
+</tbody>
+</table>
+
+<div class="profit">
+  年間利益（概算）
+  <strong>${yen(finalProfit)}</strong>
+</div>
+
+<div class="footer">
+  作成日：${new Date().toLocaleDateString("ja-JP")}
+</div>
+
+<div class="page2">
+
+<h1>月別一覧</h1>
+<div class="subtitle">${year}年 1月〜12月</div>
+
+<table>
+<thead>
+<tr>
+  <th>月</th>
+  <th>売上</th>
+  <th>仕入</th>
+  <th>原価</th>
+  <th>手数料</th>
+  <th>送料</th>
+  <th>経費</th>
+</tr>
+</thead>
+<tbody>
+${monthlyHTML}
+</tbody>
+</table>
+
+<div class="footer">
+  ※販売原価は参考値です。売上原価との二重計上はしていません。
+</div>
+
+</div>
+
+</body>
+</html>`;
+
+    win.document.open();
+    win.document.write(html);
+    win.document.close();
+
+    // フォント読み込み完了後に印刷画面を開く
+    await win.document.fonts.ready;
+
+    setTimeout(() => {
+      win.focus();
+      win.print();
+    }, 500);
 
   }catch(error){
 
     console.error(error);
-    alert("PDF作成に失敗しました。\n" + error.message);
+    win.close();
+
+    alert("PDF作成エラー：" + error.message);
 
   }finally{
 
