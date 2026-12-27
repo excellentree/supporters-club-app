@@ -4,9 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 
-<title>SUPPORTERS CULB 商品登録</title>
+<title>SUPPORTERS CULB 在庫表</title>
 
 <style>
+*{
+  box-sizing:border-box;
+}
 
 body{
   margin:0;
@@ -24,79 +27,193 @@ header{
 header h1{
   margin:0;
   font-size:28px;
+  letter-spacing:1px;
 }
 
 header p{
   margin:8px 0 0;
   color:#aaa;
+  font-size:16px;
 }
 
-main{
-  padding:20px;
-  max-width:600px;
+.container{
+  padding:28px 20px 60px;
+  max-width:1100px;
   margin:auto;
 }
 
-.card{
-  background:#fff;
-  padding:20px;
-  border-radius:16px;
-  margin-bottom:16px;
+.title{
+  font-size:30px;
+  font-weight:bold;
+  margin-bottom:24px;
 }
 
-label{
+.section{
+  background:#fff;
+  border-radius:20px;
+  padding:22px;
+  margin-bottom:24px;
+}
+
+.section h2{
+  margin:0 0 18px;
+  font-size:22px;
+}
+  
+.summary{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:10px;
+  margin-top:15px;
+}
+
+.summary-card{
+  background:#f5f5f5;
+  border-radius:12px;
+  padding:14px;
+}
+
+.summary-label{
+  font-size:13px;
+  color:#777;
+  margin-bottom:8px;
+}
+
+.summary-value{
+  font-size:24px;
+  font-weight:bold;
+}
+
+@media(min-width:700px){
+  .summary{
+    grid-template-columns:repeat(3,minmax(0,1fr));
+  }
+}
+
+#versionFilterArea,
+#typeFilterArea{
+  padding-top:20px;
+}
+
+.filter-area label{
   display:block;
+  font-size:14px;
   font-weight:bold;
   margin-bottom:8px;
 }
 
-input{
+.filter-area select{
   width:100%;
-  box-sizing:border-box;
-  padding:14px;
-  border:1px solid #ddd;
-  border-radius:10px;
-  font-size:16px;
-}
-
-.buttons{
-  display:flex;
-  gap:10px;
-}
-
-button{
-  flex:1;
-  padding:14px;
+  padding:12px 14px;
   border:1px solid #ddd;
   border-radius:10px;
   background:#fff;
   font-size:16px;
 }
-#clubTeamButtons{
-  display:flex;
-  flex-wrap:wrap;
-  gap:10px;
+
+.table-wrap{
+  overflow-x:auto;
 }
 
-#clubTeamButtons button{
-  flex:0 0 auto;
-  width:auto;
-  min-width:120px;
-}
-button.selected{
-  background:#111;
-  color:#fff;
-}
-
-.register{
+table{
   width:100%;
-  background:#111;
-  color:#fff;
-  border:none;
-  font-weight:bold;
-  font-size:18px;
+  border-collapse:collapse;
+  min-width:750px;
 }
 
+th{
+  color:#777;
+  font-size:13px;
+  text-align:left;
+  padding:12px 10px;
+  border-bottom:1px solid #eee;
+}
+
+td{
+  padding:14px 10px;
+  border-bottom:1px solid #eee;
+  font-size:14px;
+}
+
+.stock-number{
+  font-size:18px;
+  font-weight:bold;
+}
+
+.stock-button{
+  border:none;
+  background:#111;
+  color:#fff;
+  width:32px;
+  height:32px;
+  border-radius:8px;
+  font-size:18px;
+  font-weight:bold;
+  padding:0;
+  display:inline-flex;
+}
+.stock-controls{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:2px;
+  width:fit-content;
+  margin:0 auto;
+}
+  
+  .stock-number{
+  display:inline-block;
+  min-width:20px;
+  text-align:center;
+  font-size:18px;
+  font-weight:bold;
+  margin:0;
+}
+
+.stock-input{
+  width:70px;
+  padding:8px;
+  border:1px solid #ddd;
+  border-radius:8px;
+  text-align:center;
+  font-size:16px;
+}
+
+.back{
+  display:block;
+  text-align:center;
+  background:#111;
+  color:#fff;
+  text-decoration:none;
+  padding:16px;
+  border-radius:14px;
+  font-weight:bold;
+  margin-top:10px;
+}
+
+.empty{
+  text-align:center;
+  color:#999;
+  padding:30px 10px;
+}
+th:first-child{
+  text-align:center !important;
+}
+
+@media(max-width:600px){
+
+  .container{
+    padding:22px 16px 50px;
+  }
+
+  .title{
+    font-size:28px;
+  }
+
+  .section{
+    padding:18px;
+  }
+}
 </style>
 </head>
 
@@ -104,1205 +221,921 @@ button.selected{
 
 <header>
   <h1>SUPPORTERS CULB</h1>
-  <p>商品登録</p>
+  <p>SALES MANAGEMENT</p>
 </header>
 
-<main>
-<div class="card">
+<div class="container">
 
-  <label>📷 商品画像</label>
+  <div class="title">在庫表</div>
 
-  <input
-    type="file"
-    id="imageInput"
-    accept="image/*">
-<label style="margin-top:15px;">画像アップロードキー</label>
-<input
-  type="password"
-  id="uploadKeyInput"
-  placeholder="CloudflareのUPLOAD_SECRET"
-  autocomplete="new-password">
-  <img
-    id="imagePreview"
-    style="display:none;width:100%;margin-top:15px;border-radius:12px;">
+<!-- 在庫サマリー -->
+<div class="section">
+  <h2>在庫サマリー</h2>
 
+  <div class="summary">
+    <div class="summary-card">
+      <div class="summary-label">SOCCERWE合計</div>
+      <div class="summary-value" id="soccerweStock">0</div>
+    </div>
 
-<div class="card">
+    <div class="summary-card">
+      <div class="summary-label">その他カテゴリー合計</div>
+      <div class="summary-value" id="otherTotalStock">0</div>
+    </div>
 
-  <label>NAME</label>
-  <input
-    type="text"
-    id="nameInput"
-    placeholder="選手名">
+    <div class="summary-card">
+      <div class="summary-label">代表</div>
+      <div class="summary-value" id="representativeStock">0</div>
+    </div>
 
-  <label style="margin-top:20px;">NAME EN</label>
-  <input
-    type="text"
-    id="nameEnInput"
-    placeholder="例：lukaku">
+    <div class="summary-card">
+      <div class="summary-label">クラブ</div>
+      <div class="summary-value" id="clubStock">0</div>
+    </div>
 
-  <label style="margin-top:20px;">ORDER SERIES</label>
-  <input
-    type="text"
-    id="orderSeriesInput"
-    placeholder="例：(EVE + 2017)">
+    <div class="summary-card">
+      <div class="summary-label">総在庫数</div>
+      <div class="summary-value" id="totalStock">0</div>
+    </div>
+    <div class="summary-card">
+  <div class="summary-label">在庫金額合計</div>
+  <div class="summary-value" id="totalInventoryValue">¥0</div>
+</div>
+  </div>
 
+  <div id="otherCategoryStock"></div>
+</div>
+  
+<!-- 年末在庫確定エリア -->
+<div class="section">
+  <h2>年末在庫の確定</h2>
+
+  <p style="color:#777;font-size:14px;line-height:1.7;">
+    現在の在庫金額を確認できます。年末に在庫金額を確認してから確定してください。
+  </p>
+
+  <div class="summary-card">
+    <div class="summary-label">現在の在庫金額</div>
+    <div class="summary-value" id="yearEndInventoryValue">¥0</div>
+  </div>
+
+  <button
+    type="button"
+    id="confirmYearEndStock"
+    style="
+      width:100%;
+      margin-top:16px;
+      padding:16px;
+      border:0;
+      border-radius:12px;
+      background:#111;
+      color:#fff;
+      font-size:16px;
+      font-weight:bold;
+    "
+  >
+2026年末在庫として確定
+  </button>
+
+  <p style="font-size:12px;color:#999;margin-bottom:0;">
+※確定すると、確定申告ページの2026年の期末在庫高に反映されます。
+  </p>
 </div>
 
+  <div class="section">
 
-  <div class="card">
+    <h2>商品在庫</h2>
+    
+<div class="filter-area">
+  <select id="categoryFilter" onchange="handleCategoryChange()">
+    <option value="">すべて</option>
+    <option value="soccerwe">soccerwe</option>
+    <option value="ピンバッジ">ピンバッジ</option>
+    <option value="ペナント">ペナント</option>
+    <option value="トロフィー">トロフィー</option>
+    <option value="LEGO">LEGO</option>
+    <option value="アパレル">アパレル</option>
+    <option value="キーホルダー">キーホルダー</option>
+    <option value="ステッカー">ステッカー</option>
+    <option value="フィギュア">フィギュア</option>
+    <option value="その他">その他</option>
+  </select>
 
-    <label>VERSION</label>
-<input
-  type="text"
-  id="versionInput"
-  placeholder="normal / smiley">
-
+  <!-- SOCCERWE用：国 or クラブ -->
+  <div class="filter-area" id="typeFilterArea">
+    <label for="typeFilter">国 or クラブ</label>
+ <select id="typeFilter" onchange="updateCountryOrClubFilter(); updateModelFilter(); filterStock()">
+      <option value="all">すべて</option>
+      <option value="country">国</option>
+      <option value="club">クラブ</option>
+    </select>
   </div>
 
-  <div class="card">
-
-    <label>MODEL</label>
-<input
-  type="text"
-  id="modelInput"
-  placeholder="レアル17-18">
-
+  <!-- SOCCERWE用：国・クラブ名 -->
+  <div class="filter-area" id="countryOrClubFilterArea">
+    <label for="countryOrClubFilter">国・クラブ名</label>
+    <select id="countryOrClubFilter" onchange="updateModelFilter(); filterStock()">
+      <option value="">国・クラブ名を選択</option>
+    </select>
   </div>
 
-  <div class="card">
+  <!-- その他カテゴリー用：MODEL -->
+  <div class="filter-area" id="modelFilterArea">
+    <label for="modelFilter">MODEL</label>
+  <select id="modelFilter" onchange="updateVersionFilter(); filterStock()">
+      <option value="">MODELで絞り込み</option>
+    </select>
+  </div>
 
-    <label>土台</label>
+  <!-- その他カテゴリー用：VERSION -->
+  <div class="filter-area" id="versionFilterArea">
+    <label for="versionFilter">VERSION</label>
+    <select id="versionFilter" onchange="filterStock()">
+      <option value="">VERSIONで絞り込み</option>
+    </select>
+  </div>
+</div>
+    <div class="table-wrap">
 
-    <div class="buttons">
+      <table>
 
-<button type="button" id="actionButton">ACTION</button>
-<button type="button" id="fixedButton">FIXED</button>
+        <thead>
+          <tr> 
+<th>画像</th>
+<th>在庫数</th>
+<th>商品名</th>
+<th>MODEL</th>
+<th>土台</th>
+<th>VERSION</th>
+<th>仕入</th>
+<th>操作</th>         
+          </tr>
+        </thead>
+
+        <tbody id="stockTable">
+        </tbody>
+
+      </table>
+
+      <div id="emptyMessage" class="empty">
+        商品データを読み込んでいます
+      </div>
 
     </div>
 
   </div>
 
-  <div class="card">
-
-    <label>PRICE</label>
-<input
-  type="number"
-  id="priceInput"
-  placeholder="1080">
-
-  </div>
-  <div class="card">
-
-  <label>AVERAGE COST</label>
-
-  <input
-    type="number"
-    id="averageCostInput"
-    placeholder="仕入単価"
-    min="0"
-  >
-
-  </div>
-<div class="card">
-
-  <label>STOCK</label>
-
-  <input
-    type="number"
-    id="stockInput"
-    placeholder="0"
-    min="0"
-  >
+  <a href="sales.html" class="back">
+    売上管理へ戻る
+  </a>
 
 </div>
-  <div class="card">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-    <label>カテゴリー</label>
-
-    <div class="buttons">
-
- <button type="button" id="repButton">代表</button>
-<button type="button" id="clubButton">クラブ</button>
-
-    </div>
-<div id="repRegionArea" style="display:none; margin-top:20px;">
-
-  <h2>地域</h2>
-
-  <button type="button" id="europeButton">ヨーロッパ</button>
-  <button type="button" id="africaButton">アフリカ</button>
-  <button type="button" id="southAmericaButton">南米</button>
-  <button type="button" id="asiaButton">アジア</button>
-
-</div>
-  </div>
-<div id="europeCountryArea" style="display:none; margin-top:20px;">
-
-  <h2>国</h2>
-
-  <button type="button" id="englandButton">イングランド</button>
-  <button type="button" id="spainButton">スペイン</button>
-  <button type="button" id="italyButton">イタリア</button>
-  <button type="button" id="germanyButton">ドイツ</button>
-  <button type="button" id="franceButton">フランス</button>
-  <button type="button" id="portugalButton">ポルトガル</button>
-  <button type="button" id="NederlandButton">オランダ</button>
-  <button type="button" id="SwedenButton">スウェーデン</button>
-  <button type="button" id="CroatiaButton">クロアチア</button>
-  <button type="button" id="NorwayButton">ノルウェー</button>
-
-
-</div>
-<div id="africaCountryArea" style="display:none; margin-top:20px;">
-
-  <h2>国</h2>
-
-  <button type="button" id="nigeriaButton">ナイジェリア</button>
-  <button type="button" id="senegalButton">セネガル</button>
-  <button type="button" id="egyptButton">エジプト</button>
-  <button type="button" id="moroccoButton">モロッコ</button>
-
-</div>
-  <div id="southAmericaCountryArea" style="display:none; margin-top:20px;">
-
-  <h2>国</h2>
-
-  <button type="button" id="brazilButton">ブラジル</button>
-  <button type="button" id="argentinaButton">アルゼンチン</button>
-  <button type="button" id="uruguayButton">ウルグアイ</button>
-  <button type="button" id="colombiaButton">コロンビア</button>
-
-</div>
-
-  <div id="asiaCountryArea" style="display:none; margin-top:30px;">
-
-  <h2>国</h2>
-
-  <button type="button" id="japanButton">日本</button>
-  <button type="button" id="koreaButton">韓国</button>
-  <button type="button" id="iranButton">イラン</button>
-  <button type="button" id="saudiArabiaButton">サウジアラビア</button>
-
-</div>
-  <div id="clubLeagueArea" style="display:none; margin-top:30px;">
-
-  <h2>リーグ</h2>
-
-  <button type="button" id="premierLeagueButton">プレミアリーグ</button>
-  <button type="button" id="laLigaButton">ラリーガ</button>
-  <button type="button" id="ligue1Button">リーグアン</button>
-  <button type="button" id="serieAButton">セリエA</button>
-  <button type="button" id="bundesligaButton">ブンデスリーガ</button>
-  <button type="button" id="otherLeagueButton">その他リーグ</button>
-    <button type="button" id="headcoachButton">監督</button>
-<div id="clubTeamArea" style="display:none; margin-top:20px;">
-
-  <h2>チーム</h2>
-
-<div id="clubTeamButtons"></div>
-
-</div>
-</div>
-  <div class="card">
-
-    <button class="register" id="registerButton">
-  商品を登録する
-</button>
-
-  </div>
-
-</main>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-const SUPABASE_URL =
-  "https://juzrxqrabrvhlwvnvton.supabase.co";
+const SUPABASE_URL = "https://juzrxqrabrvhlwvnvton.supabase.co";
+const SUPABASE_KEY = "sb_publishable_sI16Q-TYswPw6Qyx6Jx0Xg_kPsaBnvv";
 
-const SUPABASE_KEY =
-  "sb_publishable_sI16Q-TYswPw6Qyx6Jx0Xg_kPsaBnvv";
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+async function changeStock(productId, amount){
 
-const sb =
-  supabase.createClient(
-    SUPABASE_URL,
-    SUPABASE_KEY
-  );
-  let uploadedImageUrl = "";
+  const product = allProducts.find(p => p.id === productId);
 
-document.getElementById("imageInput").addEventListener("change", async function(){
-
-  const file = this.files[0];
-
-  if(!file) return;
-
-  const uploadKey = document.getElementById("uploadKeyInput").value.trim();
-
-  if(!uploadKey){
-    alert("画像アップロードキーを入力してください");
-    this.value = "";
+  if(!product){
+    console.error("商品が見つかりません:", productId);
     return;
   }
 
-  if(!file.type.startsWith("image/")){
-    alert("画像ファイルを選択してください");
-    this.value = "";
-    return;
+  const currentStock = Number(product.stock || 0);
+  const newStock = Math.max(0, currentStock + amount);
+
+  // まず画面を即時更新
+  product.stock = newStock;
+　updateStockSummary();
+  const row = document
+    .querySelector(`button[onclick*="changeStock(${productId},"]`)
+    ?.closest("tr");
+
+  if(row){
+    const stockNumber = row.querySelector(".stock-number");
+
+    if(stockNumber){
+      stockNumber.textContent = newStock;
+    }
   }
 
-  try {
-    const response = await fetch(
-      "https://supporters-image-api.excellentree-55.workers.dev/upload",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": file.type,
-          "X-Upload-Key": uploadKey
-        },
-        body: file
+  // そのあとSupabaseを更新
+  const { data: updatedRows, error: updateError } = await db
+  .from("products")
+  .update({ stock: newStock })
+  .eq("id", productId)
+  .select();
+
+  if(updateError || !updatedRows || updatedRows.length === 0){
+    console.error("在庫更新エラー:", updateError);
+
+    // 更新失敗したら元に戻す
+    product.stock = currentStock;
+　　　updateStockSummary();
+    if(row){
+      const stockNumber = row.querySelector(".stock-number");
+
+      if(stockNumber){
+        stockNumber.textContent = currentStock;
       }
-    );
-
-    const result = await response.json();
-
-    if(!response.ok){
-      throw new Error(result.error || result.message || "アップロード失敗");
     }
 
-    uploadedImageUrl = result.url;
-
-    const reader = new FileReader();
-
-    reader.onload = function(e){
-      const preview = document.getElementById("imagePreview");
-      preview.src = e.target.result;
-      preview.style.display = "block";
-    };
-
-    reader.readAsDataURL(file);
-
-    alert("画像アップロード成功！");
-
-  } catch(error) {
-    uploadedImageUrl = "";
-    console.error("画像アップロード失敗:", error);
-    alert("画像アップロード失敗\n" + error.message);
+if(updateError?.code === "42501" || !updatedRows || updatedRows.length === 0){
+  alert("管理者ログインが必要です");
+}else{
+  alert("在庫の更新に失敗しました");
+}
   }
 
-});
-let selectedBase = "";
+}
+  let allProducts = [];
+function updateStockSummary(){
+  const products = allProducts || [];
 
-document.getElementById("actionButton").addEventListener("click",function(){
+  const getStock = list =>
+    list.reduce((sum, p) => sum + Number(p.stock || 0), 0);
+  // 全商品の在庫金額を計算
+  const totalInventoryValue = products.reduce((sum, p) => {
+    const stock = Number(p.stock || 0);
+    const cost = Number(p.average_cost || 0);
 
-  selectedBase="ACTION";
+    return sum + (stock * cost);
+  }, 0);
 
-  document.getElementById("actionButton").style.background="#111";
-  document.getElementById("actionButton").style.color="#fff";
+  document.getElementById("totalInventoryValue").textContent =
+    "¥" + totalInventoryValue.toLocaleString("ja-JP");
+  document.getElementById("yearEndInventoryValue").textContent =
+  "¥" + totalInventoryValue.toLocaleString("ja-JP");
+  const soccerwe = products.filter(
+    p => p.category === "soccerwe"
+  );
 
-  document.getElementById("fixedButton").style.background="";
-  document.getElementById("fixedButton").style.color="";
+  const otherProducts = products.filter(
+    p => p.category !== "soccerwe"
+  );
 
-});
+  document.getElementById("soccerweStock").textContent =
+    getStock(soccerwe) + "個";
 
-document.getElementById("fixedButton").addEventListener("click",function(){
+  document.getElementById("otherTotalStock").textContent =
+    getStock(otherProducts) + "個";
 
-  selectedBase="FIXED";
+  document.getElementById("representativeStock").textContent =
+    getStock(soccerwe.filter(p => p.item_type === "代表")) + "個";
 
-  document.getElementById("fixedButton").style.background="#111";
-  document.getElementById("fixedButton").style.color="#fff";
+  document.getElementById("clubStock").textContent =
+    getStock(soccerwe.filter(p => p.item_type === "クラブ")) + "個";
 
-  document.getElementById("actionButton").style.background="";
-  document.getElementById("actionButton").style.color="";
+  document.getElementById("totalStock").textContent =
+    getStock(products) + "個";
 
-});
-let selectedCategory = "";
+  document.getElementById("otherCategoryStock").innerHTML = "";
+}
 
-document.getElementById("repButton").addEventListener("click",function(){
+  async function loadProducts(){
 
-  selectedCategory="代表";
-
-  document.getElementById("repButton").style.background="#111";
-  document.getElementById("repButton").style.color="#fff";
-
-  document.getElementById("clubButton").style.background="";
-  document.getElementById("clubButton").style.color="";
-
-});
-
-document.getElementById("clubButton").addEventListener("click",function(){
-
-  selectedCategory="クラブ";
-
-  document.getElementById("clubButton").style.background="#111";
-  document.getElementById("clubButton").style.color="#fff";
-
-  document.getElementById("repButton").style.background="";
-  document.getElementById("repButton").style.color="";
-
-});
-  document.getElementById("repButton").addEventListener("click",function(){
-
-  document.getElementById("repRegionArea").style.display="block";
-  document.getElementById("clubLeagueArea").style.display="none";
-
-});
-
-document.getElementById("clubButton").addEventListener("click",function(){
-
-  document.getElementById("repRegionArea").style.display="none";
-  document.getElementById("clubLeagueArea").style.display="block";
-
-  document.getElementById("europeCountryArea").style.display="none";
-  document.getElementById("africaCountryArea").style.display="none";
-  document.getElementById("southAmericaCountryArea").style.display="none";
-  document.getElementById("asiaCountryArea").style.display="none";
-
-});
+  const { data, error } = await db
+    .from("products")
+.select("id,name,price,model,base,version,average_cost,category,item_type,region,country_or_club,stock,image_url,is_new")
+    .order("model", { ascending:true })
+.order("name", { ascending:true });
   
-  let selectedRegion = "";
-
-const regionButtons = [
-  "europeButton",
-  "africaButton",
-  "southAmericaButton",
-  "asiaButton"
-];
-
-
-regionButtons.forEach(function(id){
-
-  document.getElementById(id).addEventListener("click",function(){
-
-    selectedRegion = id;
-
-    regionButtons.forEach(function(otherId){
-      document.getElementById(otherId).style.background="";
-      document.getElementById(otherId).style.color="";
-    });
-
-    document.getElementById(id).style.background="#111";
-    document.getElementById(id).style.color="#fff";
-
-  });
-
-});
-  document.getElementById("europeButton").addEventListener("click",function(){
-
-  document.getElementById("europeCountryArea").style.display="block";
-
-});
-
-  　let selectedCountry = "";
-
-const countryButtons = [
-  "englandButton",
-  "spainButton",
-  "italyButton",
-  "germanyButton",
-  "franceButton",
-  "portugalButton",
-  "NederlandButton",
-  "SwedenButton",
-  "CroatiaButton",
-  "NorwayButton"
-];
-
-countryButtons.forEach(function(id){
-
-  document.getElementById(id).addEventListener("click",function(){
-
-    selectedCountry = id;
-
-    countryButtons.forEach(function(otherId){
-
-      document.getElementById(otherId).style.background="";
-      document.getElementById(otherId).style.color="";
-
-    });
-
-    document.getElementById(id).style.background="#111";
-    document.getElementById(id).style.color="#fff";
-
-  });
-
-});
-document.getElementById("africaButton").addEventListener("click",function(){
-
-  document.getElementById("africaCountryArea").style.display="block";
-
-  document.getElementById("europeCountryArea").style.display="none";
-
-});
-  let selectedAfricaCountry = "";
-
-const africaCountryButtons = [
-  "nigeriaButton",
-  "senegalButton",
-  "egyptButton",
-  "moroccoButton"
-];
-
-africaCountryButtons.forEach(function(id){
-
-  document.getElementById(id).addEventListener("click",function(){
-
-    selectedAfricaCountry = id;
-
-    africaCountryButtons.forEach(function(otherId){
-
-      document.getElementById(otherId).style.background="";
-      document.getElementById(otherId).style.color="";
-
-    });
-
-    document.getElementById(id).style.background="#111";
-    document.getElementById(id).style.color="#fff";
-
-  });
-  });
-  
-let selectedSouthAmericaCountry = "";
-
-const southAmericaCountryButtons = [
-  "brazilButton",
-  "argentinaButton",
-  "uruguayButton",
-  "colombiaButton"
-];
-
-southAmericaCountryButtons.forEach(function(id){
-
-  document.getElementById(id).addEventListener("click",function(){
-
-    selectedSouthAmericaCountry = id;
-
-    southAmericaCountryButtons.forEach(function(otherId){
-
-      document.getElementById(otherId).style.background="";
-      document.getElementById(otherId).style.color="";
-
-    });
-
-    document.getElementById(id).style.background="#111";
-    document.getElementById(id).style.color="#fff";
-
-  });
-
-});
-
-  document.getElementById("southAmericaButton").addEventListener("click",function(){
-
-  document.getElementById("southAmericaCountryArea").style.display="block";
-
-  document.getElementById("europeCountryArea").style.display="none";
-  document.getElementById("africaCountryArea").style.display="none";
-
-});
-  document.getElementById("europeButton").addEventListener("click",function(){
-  document.getElementById("europeCountryArea").style.display="block";
-  document.getElementById("africaCountryArea").style.display="none";
-  document.getElementById("southAmericaCountryArea").style.display="none";
-    document.getElementById("asiaCountryArea").style.display="none";
-});
-
-document.getElementById("africaButton").addEventListener("click",function(){
-  document.getElementById("europeCountryArea").style.display="none";
-  document.getElementById("africaCountryArea").style.display="block";
-  document.getElementById("southAmericaCountryArea").style.display="none";
-  document.getElementById("asiaCountryArea").style.display="none";
-});
-
-document.getElementById("southAmericaButton").addEventListener("click",function(){
-  document.getElementById("europeCountryArea").style.display="none";
-  document.getElementById("africaCountryArea").style.display="none";
-  document.getElementById("southAmericaCountryArea").style.display="block";
-  document.getElementById("asiaCountryArea").style.display="none";
-});
-  let selectedAsiaCountry = "";
-
-const asiaCountryButtons = [
-  "japanButton",
-  "koreaButton",
-  "iranButton",
-  "saudiArabiaButton"
-];
-
-asiaCountryButtons.forEach(function(id){
-
-  document.getElementById(id).addEventListener("click",function(){
-
-    selectedAsiaCountry = id;
-
-    asiaCountryButtons.forEach(function(otherId){
-
-      document.getElementById(otherId).style.background="";
-      document.getElementById(otherId).style.color="";
-
-    });
-
-    document.getElementById(id).style.background="#111";
-    document.getElementById(id).style.color="#fff";
-
-  });
-
-});
-
-document.getElementById("asiaButton").addEventListener("click",function(){
-
-  document.getElementById("asiaCountryArea").style.display="block";
-  document.getElementById("europeCountryArea").style.display="none";
-  document.getElementById("africaCountryArea").style.display="none";
-  document.getElementById("southAmericaCountryArea").style.display="none";
-
-});
-  let selectedClubLeague = "";
-let selectedClubTeam = "";
-
-const clubLeagueButtons = [
-  "premierLeagueButton",
-  "laLigaButton",
-  "ligue1Button",
-  "serieAButton",
-  "bundesligaButton",
-  "otherLeagueButton",
-  "headcoachButton"
-];
-  const teams={
-  premierLeagueButton:[
-    "マンチェスターシティ",
-    "マンチェスターユナイテッド",
-    "リヴァプール",
-    "アーセナル",
-    "トッテナム",
-    "チェルシー",
-    "エバートン"
-  ],
-
-  laLigaButton:[
-    "レアル・マドリード",
-    "バルセロナ",
-    "アトレティコ・マドリード",
-    "アスレティック・ビルバオ",
-    "セビージャ",
-    "ビジャレアル",
-    "レアル・ソシエダ"
-  ],
-
-  ligue1Button:[
-    "パリ・サンジェルマン",
-    "マルセイユ",
-    "モナコ",
-    "リヨン",
-    "リール"
-  ],
-
-  serieAButton:[
-    "ユヴェントス",
-    "インテル",
-    "ACミラン",
-    "ローマ",
-    "ラツィオ",
-    "ナポリ",
-    "フィオレンティーナ"
-  ],
-
-  bundesligaButton:[
-    "バイエルン・ミュンヘン",
-    "ドルトムント",
-    "レバークーゼン",
-    "ライプツィヒ",
-    "フランクフルト"
-  ],
-
-  otherLeagueButton:[
-    "その他"
-  ],
-   headcoachButton:[
-    "監督"
-  ] 
+  if(error){
+console.error("商品データ読み込みエラー:", error);
+
+document.getElementById("emptyMessage").textContent =
+"読み込みエラー: " + error.message;
+
+return;
+}
+  allProducts = data || [];
+toggleVersionFilter();
+  updateStockSummary();
+const table = document.getElementById("stockTable");
+const empty = document.getElementById("emptyMessage");
+
+table.innerHTML = "";
+
+data.forEach(product => {
+
+  const tr = document.createElement("tr");
+
+  tr.innerHTML = `
+    <td style="width:58px;padding:6px;">
+  <img
+    src="${product.image_url || ""}"
+    style="width:48px;height:48px;object-fit:cover;border-radius:6px;display:block;"
+    onerror="this.style.visibility='hidden';"
+  >
+</td>
+<td>
+<div class="stock-controls">
+    <button type="button" class="stock-button" onclick="changeStock(${product.id}, -1)">−</button>
+    <span class="stock-number">${Number(product.stock || 0)}</span>
+    <button type="button" class="stock-button" onclick="changeStock(${product.id}, 1)">＋</button>
+  </div>
+</td>
     
-};
-
-clubLeagueButtons.forEach(function(id){
-
-  document.getElementById(id).addEventListener("click",function(){
-
-    selectedClubLeague = id;
-    selectedClubTeam = "";
-
-    document.getElementById("clubTeamArea").style.display="block";
-
-    const teamArea =
-      document.getElementById("clubTeamButtons");
-
-    teamArea.innerHTML="";
-
-const teamsList=teams[selectedClubLeague]||[];
-　
-teamsList.forEach(function(team){
-
-  const button=document.createElement("button");
-
-  button.type="button";
-  button.textContent=team;
-
-  button.addEventListener("click",function(){
-
-    selectedClubTeam=team;
-
-    document.querySelectorAll("#clubTeamButtons button").forEach(function(other){
-      other.style.background="";
-      other.style.color="";
-    });
-
-    button.style.background="#111";
-    button.style.color="#fff";
-
-  });
-
-  document.getElementById("clubTeamButtons").appendChild(button);
-
-});
-  });
-
-});
-  
-document.getElementById("registerButton").addEventListener("click",async function(){
-
-  // 画像URLが空で、画像ファイルが選択されている場合は再アップロード
-
-if(!uploadedImageUrl){
-  const file = document.getElementById("imageInput").files[0];
-
-  if(!file){
-    alert("画像を選択してください");
-    return;
-  }
-
-  alert("画像を選び直して、もう一度登録してください");
-  return;
-}
-
-
-  if(!document.getElementById("nameInput").value){
-    alert("NAMEを入力してください");
-    return;
-  }
-
-  if(!document.getElementById("priceInput").value){
-    alert("PRICEを入力してください");
-    return;
-  }
-
-  if(!selectedBase){
-    alert("土台を選択してください");
-    return;
-  }
-
-  if(!selectedCategory){
-    alert("カテゴリーを選択してください");
-    return;
-  }
-
-  if(selectedCategory==="クラブ"){
-
-  if(!selectedClubLeague){
-    alert("リーグを選択してください");
-    return;
-  }
-
-  if(!selectedClubTeam){
-    alert("チームを選択してください");
-    return;
-  }
-
-}
-
-  function getSelectedCountryName(){
-
-    if(selectedRegion==="europeButton"){
-      return selectedCountry
-        ? document.getElementById(selectedCountry).textContent
-        : "";
-    }
-
-    if(selectedRegion==="africaButton"){
-      return selectedAfricaCountry
-        ? document.getElementById(selectedAfricaCountry).textContent
-        : "";
-    }
-
-    if(selectedRegion==="southAmericaButton"){
-      return selectedSouthAmericaCountry
-        ? document.getElementById(selectedSouthAmericaCountry).textContent
-        : "";
-    }
-
-    if(selectedRegion==="asiaButton"){
-      return selectedAsiaCountry
-        ? document.getElementById(selectedAsiaCountry).textContent
-        : "";
-    }
-
-    return "";
-  }
-
-  function getSelectedRegionName(){
-
-    const map={
-      europeButton:"ヨーロッパ",
-      africaButton:"アフリカ",
-      southAmericaButton:"南米",
-      asiaButton:"アジア"
-    };
-
-    return map[selectedRegion] || "";
-  }
-
-  const countryName=getSelectedCountryName();
-
-if(selectedCategory==="代表" && (!selectedRegion || !countryName)){
-  alert("地域と国を選択してください");
-  return;
-}
-if(editingProductId){
-
-  const {error}=await sb
-    .from("products")
-    .update({
-      base:selectedBase,
-      image_url:uploadedImageUrl,
-      name:document.getElementById("nameInput").value,
-      name_en:document.getElementById("nameEnInput").value.trim(),
-　　　　order_series:document.getElementById("orderSeriesInput").value.trim(),
-      version:document.getElementById("versionInput").value,
-      model:document.getElementById("modelInput").value,
-      price:Number(document.getElementById("priceInput").value),
-      average_cost:Number(document.getElementById("averageCostInput").value),
-      stock:Number(document.getElementById("stockInput").value) || 0,
-      region:selectedCategory === "クラブ"
-  ? document.getElementById(selectedClubLeague).textContent
-  : getSelectedRegionName(),
-　　　　country_or_club: selectedCategory === "クラブ" ? selectedClubTeam : countryName
-    })
-    .eq("id",editingProductId);
-
-  if(error){
-  console.error("商品修正エラー:", error);
-
-  if(error.code === "42501"){
-    alert("管理者ログインが必要です");
-  }else{
-    alert("商品修正失敗\n" + error.message);
-  }
-
-  return;
-}
-
-  alert("商品を修正しました！");
-  location.reload();
-  return;
-}
-  const {data,error}=await sb
-    .from("products")
-    .insert([{
-      image_url:uploadedImageUrl,
-      name:document.getElementById("nameInput").value,
-      name_en:document.getElementById("nameEnInput").value.trim(),
-order_series:document.getElementById("orderSeriesInput").value.trim(),version:document.getElementById("versionInput").value,
-      model:document.getElementById("modelInput").value,
-      base:selectedBase,
-      price:Number(document.getElementById("priceInput").value),
-      average_cost:Number(document.getElementById("averageCostInput").value),
-      stock:Number(document.getElementById("stockInput").value) || 0,
-      category:"soccerwe",
-      item_type:selectedCategory,
-      is_new:false,
-     region:selectedCategory==="クラブ"
-  ? document.getElementById(selectedClubLeague).textContent
-  : getSelectedRegionName(),
-
-country_or_club:selectedCategory==="クラブ"
-  ? selectedClubTeam
-  : countryName
-    }]);
-
-if(error){
-  console.error("商品登録エラー:", error);
-
-  if(error.code === "42501"){
-    alert("管理者ログインが必要です");
-  }else{
-    alert("商品登録失敗\n" + error.message);
-  }
-
-  return;
-}
-
-  alert("商品登録成功！");
-  await loadAdminProducts();
-      document.getElementById("imageInput").value="";
-  uploadedImageUrl="";
-
-  document.getElementById("imagePreview").src="";
-  document.getElementById("imagePreview").style.display="none";
-
-  document.getElementById("nameInput").value="";
-  document.getElementById("nameEnInput").value="";
-document.getElementById("orderSeriesInput").value="";
-  document.getElementById("versionInput").value="";
-  document.getElementById("modelInput").value="";
-  document.getElementById("priceInput").value="";
-
-  selectedBase="";
-  selectedCategory="";
-  selectedRegion="";
-  selectedCountry="";
-  selectedAfricaCountry="";
-  selectedSouthAmericaCountry="";
-  selectedAsiaCountry="";
-
-  document.querySelectorAll("button").forEach(function(btn){
-    btn.style.background="";
-    btn.style.color="";
-  });
-
-  document.getElementById("repRegionArea").style.display="none";
-  document.getElementById("europeCountryArea").style.display="none";
-  document.getElementById("africaCountryArea").style.display="none";
-  document.getElementById("southAmericaCountryArea").style.display="none";
-  document.getElementById("asiaCountryArea").style.display="none";
-
-});
-  async function loadModelOptions(){
-
-  const select = document.getElementById("modelFilter");
-
-  const { data, error } = await sb
-    .from("products")
-    .select("model")
-    .eq("category", "soccerwe");
-
-  if(error){
-    console.error(error);
-    return;
-  }
-
-  const models = [
-  ...new Set(
-    data
-      .map(function(p){
-        return p.model;
-      })
-      .filter(Boolean)
-  )
-].sort((a, b) => a.localeCompare(b));
-
-  models.forEach(function(model){
-
-    const option = document.createElement("option");
-
-    option.value = model;
-    option.textContent = model;
-
-    select.appendChild(option);
-
-  });
-
-}
-  async function loadAdminProducts(selectedModel = ""){
-
-    let query = sb
-    .from("products")
-    .select("*")
-    .eq("category", "soccerwe");
-
-  if(selectedModel){
-    query = query.eq("model", selectedModel);
-  }
-
-  const {data,error} = await query
-    .order("created_at", {ascending:false});
-    
-  if(error){
-    console.error(error);
-    return;
-  }
-
-  const list=document.getElementById("productList");
-
-  list.innerHTML="";
-
-  data.forEach(function(p){
-
-    const item=document.createElement("div");
-
-    item.style.background="#fff";
-    item.style.padding="20px";
-    item.style.marginBottom="15px";
-    item.style.borderRadius="15px";
-
-    item.innerHTML=`
-
-      <div style="display:flex;gap:15px;align-items:center;">
-
-        <img
-          src="${p.image_url||""}"
-          style="width:80px;height:80px;object-fit:cover;border-radius:10px;"
-        >
-
-        <div>
-
-          <div style="font-size:20px;font-weight:bold;">
-            ${p.name||""}
-          </div>
-
-          <div>
-            MODEL：${p.model||""}
-          </div>
-
-          <div>
-            VERSION：${p.version||""}
-          </div>
-          <div>
-            PRICE：¥${p.price||""}
-          </div>
-　　　　　　　<div style="margin-top:15px;">
-
-<button onclick="editProduct('${p.id}')">
-    ✏️ 修正
-  </button>
-<button onclick="toggleNew('${p.id}', ${p.is_new})">
-  ${p.is_new ? "↩️ NEW解除" : "🆕 NEW"}
+    <td>${product.name || ""}</td>
+    <td>${product.model || ""}</td>
+    <td>${product.base || ""}</td>
+    <td>${product.version || ""}</td>
+    <td>¥${Number(product.average_cost || 0).toLocaleString()}</td>
+<td>
+
+      <div style="display:flex;gap:6px;white-space:nowrap;align-items:center;">
+
+        <button onclick="editStockProduct(${product.id})">修正</button>
+
+     <button
+  onclick="toggleStockNew(${product.id})"
+  style="
+    background:${product.is_new ? '#e52323' : '#eee'};
+    color:${product.is_new ? '#fff' : '#111'};
+    border:0;
+    border-radius:20px;
+    padding:5px 14px;
+    font-weight:bold;
+  "
+>
+  NEW
 </button>
-<button onclick="toggleSoldOut('${p.id}', ${p.sold_out})" style="margin-left:10px;">
-    ${p.sold_out ? "🟢 再販" : "🔴 完売"}
-  </button>
 
-  <button onclick="deleteProduct(${p.id})" style="margin-left:10px;">
-    🗑️ 削除
-  </button>
-
-</div>
-        </div>
+        <button onclick="deleteStockProduct(${product.id})">削除</button>
 
       </div>
 
-    `;
+    </td>`;
 
-    list.appendChild(item);
+  table.appendChild(tr);
 
-  });
-}
-  async function toggleNew(id, current){
-  const { error } = await sb
-    .from("products")
-    .update({ is_new: !current })
-    .eq("id", id);
-
-  if(error){
-    alert("NEW変更に失敗しました");
-    console.error(error);
-    return;
-  }
-
-  sessionStorage.setItem("adminScrollY", window.scrollY);
-location.reload();
-}
-  async function toggleSoldOut(id, current){
-  const { error } = await sb
-    .from("products")
-    .update({ sold_out: !current })
-    .eq("id", id);
-
-  if(error){
-    alert("SOLD OUT変更に失敗しました");
-    console.error(error);
-    return;
-  }
-
-  sessionStorage.setItem("adminScrollY", window.scrollY);
-location.reload();
-}
-  async function deleteProduct(id){
-  if(!confirm("この商品を削除しますか？")){
-    return;
-  }
-
-  const { error } = await sb
-    .from("products")
-    .delete()
-    .eq("id", id);
-
-  if(error){
-    alert("削除に失敗しました");
-    console.error(error);
-    return;
-  }
-
-  alert("商品を削除しました");
-  location.reload();
-}
-  let editingProductId = null;
-
-async function editProduct(id){
-
-  const {data,error}=await sb
-    .from("products")
-    .select("*")
-    .eq("id",id)
-    .single();
-
-  if(error){
-    alert("商品情報を取得できませんでした");
-    console.error(error);
-    return;
-  }
-
-  editingProductId=id;
-document.getElementById("registerButton").textContent="商品を修正する";
-  if(data.item_type==="代表"){
-  document.getElementById("repButton").click();
-}
-
-if(data.item_type==="クラブ"){
-  document.getElementById("clubButton").click();
-}
-  if(data.item_type==="クラブ"){
-  for(const leagueId of clubLeagueButtons){
-    const leagueTeams = teams[leagueId] || [];
-
-    if(leagueTeams.includes(data.country_or_club)){
-      document.getElementById(leagueId).click();
-      const teamButtons = document.querySelectorAll("#clubTeamButtons button");
-
-teamButtons.forEach(function(btn){
-  if(btn.textContent.trim() === data.country_or_club){
-    btn.click();
-  }
 });
-      break;
+
+empty.style.display =
+  data.length === 0 ? "block" : "none";
+  console.log("商品一覧:", data);
+}
+function filterStock(){
+
+  const category =
+    document.getElementById("categoryFilter").value;
+
+  const type =
+    document.getElementById("typeFilter").value;
+
+  const model =
+    document.getElementById("modelFilter").value;
+
+  const version =
+    document.getElementById("versionFilter").value;
+
+  const countryOrClub =
+    document.getElementById("countryOrClubFilter").value;
+
+  const table =
+    document.getElementById("stockTable");
+
+  table.innerHTML = "";
+
+  const filtered = allProducts.filter(product => {
+
+    // カテゴリーで絞り込み
+    if(category && product.category !== category){
+      return false;
     }
-  }
-}
-  if(data.base==="ACTION"){
-  document.getElementById("actionButton").click();
-}
 
-if(data.base==="FIXED"){
-  document.getElementById("fixedButton").click();
-}
-const regionButtonMap={
-  "ヨーロッパ":"europeButton",
-  "アフリカ":"africaButton",
-  "南米":"southAmericaButton",
-  "アジア":"asiaButton"
-};
+    // SOCCERWEの検索条件
+    if(category === "soccerwe"){
 
-const regionButtonId=regionButtonMap[data.region];
-
-if(regionButtonId){
-
-  document.getElementById(regionButtonId).click();
-
-  const areaMap={
-    "europeButton":"europeCountryArea",
-    "africaButton":"africaCountryArea",
-    "southAmericaButton":"southAmericaCountryArea",
-    "asiaButton":"asiaCountryArea"
-  };
-
-  const area=document.getElementById(areaMap[regionButtonId]);
-
-  if(area){
-
-    const buttons=area.querySelectorAll("button");
-
-    buttons.forEach(function(btn){
-
-      if(btn.textContent.trim()===data.country_or_club){
-        btn.click();
+      if(type === "country" && product.item_type !== "代表"){
+        return false;
       }
 
-    });
+      if(type === "club" && product.item_type !== "クラブ"){
+        return false;
+      }
+
+      if(
+        countryOrClub &&
+        product.country_or_club !== countryOrClub
+      ){
+        return false;
+      }
+
+      if(model && product.model !== model){
+        return false;
+      }
+    }
+
+    // その他カテゴリーの検索条件
+    else if(category !== ""){
+
+      if(model && product.model !== model){
+        return false;
+      }
+
+      if(version && product.version !== version){
+        return false;
+      }
+    }
+
+    return true;
+  });
+
+  filtered.forEach(product => {
+
+    const tr = document.createElement("tr");
+
+    tr.innerHTML = `
+      <td style="width:58px;padding:6px;">
+        <img
+          src="${product.image_url || ""}"
+          style="width:48px;height:48px;object-fit:cover;border-radius:6px;display:block;"
+          onerror="this.style.visibility='hidden';"
+        >
+      </td>
+
+      <td>
+        <div class="stock-controls">
+          <button type="button" class="stock-button" onclick="changeStock(${product.id}, -1)">−</button>
+          <span class="stock-number">${Number(product.stock || 0)}</span>
+          <button type="button" class="stock-button" onclick="changeStock(${product.id}, 1)">＋</button>
+        </div>
+      </td>
+
+      <td>${product.name || ""}</td>
+      <td>${product.model || ""}</td>
+      <td>${product.base || ""}</td>
+      <td>${product.version || ""}</td>
+      <td>¥${Number(product.average_cost || 0).toLocaleString()}</td>
+
+      <td>
+        <div style="display:flex;gap:6px;white-space:nowrap;align-items:center;">
+          <button onclick="editStockProduct(${product.id})">修正</button>
+
+          <button
+            onclick="toggleStockNew(${product.id})"
+            style="
+              background:${product.is_new ? '#e52323' : '#eee'};
+              color:${product.is_new ? '#fff' : '#111'};
+              border:0;
+              border-radius:20px;
+              padding:5px 14px;
+              font-weight:bold;
+            "
+          >
+            NEW
+          </button>
+
+          <button onclick="deleteStockProduct(${product.id})">削除</button>
+        </div>
+      </td>
+    `;
+
+    table.appendChild(tr);
+  });
+
+  document.getElementById("emptyMessage").style.display =
+    filtered.length === 0 ? "block" : "none";
+}
+
+async function toggleStockNew(id){
+
+  const product = allProducts.find(
+    p => String(p.id) === String(id)
+  );
+
+  if(!product){
+    alert("商品が見つかりません");
+    return;
+  }
+
+  const newValue = !product.is_new;
+
+  const { data: updatedRows, error } = await db
+  .from("products")
+  .update({ is_new: newValue })
+  .eq("id", id)
+  .select();
+
+if(error || !updatedRows || updatedRows.length === 0){
+  console.error("NEW更新エラー:", error);
+
+  if(error?.code === "42501" || !updatedRows || updatedRows.length === 0){
+    alert("管理者ログインが必要です");
+  }else{
+    alert("NEWの更新に失敗しました");
+  }
+
+  return;
+}
+  product.is_new = newValue;
+
+  filterStock();
+}
+async function deleteStockProduct(id){
+  const product = allProducts.find(
+    p => String(p.id) === String(id)
+  );
+
+  if(!product){
+    alert("商品が見つかりません");
+    return;
+  }
+
+  if(!confirm(
+    "「" + (product.name || "この商品") +
+    "」を削除しますか？\nこの操作は元に戻せません。"
+  )){
+    return;
+  }
+
+  const { data: deletedRows, error } = await db
+  .from("products")
+  .delete()
+  .eq("id", id)
+  .select();
+
+  if(error || !deletedRows || deletedRows.length === 0){
+  console.error("商品削除エラー:", error);
+
+  if(error?.code === "42501" || !deletedRows || deletedRows.length === 0){
+    alert("管理者ログインが必要です");
+  }else{
+    alert("商品の削除に失敗しました");
+  }
+
+  return;
+}
+
+  allProducts = allProducts.filter(
+    p => String(p.id) !== String(id)
+  );
+
+  filterStock();
+
+  alert("商品を削除しました");
+}
+
+function editStockProduct(id){
+  const product = allProducts.find(
+    p => String(p.id) === String(id)
+  );
+
+  if(!product){
+    alert("商品が見つかりません");
+    return;
+  }
+
+  const page = product.category === "soccerwe"
+    ? "admin.html"
+    : "admin_other.html";
+
+  window.location.href =
+    page + "?id=" + encodeURIComponent(id);
+}
+
+function updateCountryOrClubFilter(){
+
+  const type = document.getElementById("typeFilter").value;
+  const filter = document.getElementById("countryOrClubFilter");
+
+  const selected = filter.value;
+
+  const names = [...new Set(
+    allProducts
+      .filter(product => {
+        if(product.category !== "soccerwe") return false;
+
+        if(type === "country" && product.item_type !== "代表"){
+          return false;
+        }
+
+        if(type === "club" && product.item_type !== "クラブ"){
+          return false;
+        }
+
+        return true;
+      })
+      .map(product => product.country_or_club)
+      .filter(Boolean)
+  )].sort();
+
+  filter.innerHTML =
+    '<option value="">国・クラブ名を選択</option>';
+
+  names.forEach(name => {
+    const option = document.createElement("option");
+    option.value = name;
+    option.textContent = name;
+    filter.appendChild(option);
+  });
+
+  if(names.includes(selected)){
+    filter.value = selected;
+  }
+}
+function updateModelFilter(){
+
+  const category =
+    document.getElementById("categoryFilter").value;
+
+  const type =
+    document.getElementById("typeFilter").value;
+
+  const modelFilter =
+    document.getElementById("modelFilter");
+
+  const countryOrClubFilter =
+    document.getElementById("countryOrClubFilter");
+
+  const selectedCountryOrClub =
+    countryOrClubFilter.value;
+
+  const selectedModel =
+    modelFilter.value;
+
+  modelFilter.innerHTML =
+    category === "soccerwe"
+      ? '<option value="">MODELを選択</option>'
+      : '<option value="">MODELで絞り込み</option>';
+
+  let models = [];
+
+  if(category === "soccerwe"){
+
+    models = [...new Set(
+      allProducts
+        .filter(product => {
+
+          if(product.category !== "soccerwe"){
+            return false;
+          }
+
+          if(type === "country" && product.item_type !== "代表"){
+            return false;
+          }
+
+          if(type === "club" && product.item_type !== "クラブ"){
+            return false;
+          }
+
+          if(
+            selectedCountryOrClub &&
+            product.country_or_club !== selectedCountryOrClub
+          ){
+            return false;
+          }
+
+          return true;
+        })
+        .map(product => product.model)
+        .filter(Boolean)
+    )].sort();
+
+  }else if(category !== ""){
+
+    models = [...new Set(
+      allProducts
+        .filter(product =>
+          product.category === category
+        )
+        .map(product => product.model)
+        .filter(Boolean)
+    )].sort();
+  }
+
+  models.forEach(model => {
+    const option = document.createElement("option");
+    option.value = model;
+    option.textContent = model;
+    modelFilter.appendChild(option);
+  });
+
+  if(models.includes(selectedModel)){
+    modelFilter.value = selectedModel;
+  }
+}
+
+function updateVersionFilter(){
+
+  const category =
+    document.getElementById("categoryFilter").value;
+
+  const model =
+    document.getElementById("modelFilter").value;
+
+  const versionFilter =
+    document.getElementById("versionFilter");
+
+  const selectedVersion = versionFilter.value;
+
+  versionFilter.innerHTML =
+    '<option value="">VERSIONで絞り込み</option>';
+
+  if(category === "" || category === "soccerwe"){
+    return;
+  }
+
+  const versions = [...new Set(
+    allProducts
+      .filter(product =>
+        product.category === category &&
+        (!model || product.model === model)
+      )
+      .map(product => product.version)
+      .filter(Boolean)
+  )].sort();
+
+  versions.forEach(version => {
+    const option = document.createElement("option");
+    option.value = version;
+    option.textContent = version;
+    versionFilter.appendChild(option);
+  });
+
+  if(versions.includes(selectedVersion)){
+    versionFilter.value = selectedVersion;
+  }
+}
+function toggleVersionFilter(){
+
+  const category =
+    document.getElementById("categoryFilter").value;
+
+  const versionArea =
+    document.getElementById("versionFilterArea");
+
+  const typeArea =
+    document.getElementById("typeFilterArea");
+
+  const countryOrClubArea =
+    document.getElementById("countryOrClubFilterArea");
+
+  const versionFilter =
+    document.getElementById("versionFilter");
+
+  if(category === "soccerwe"){
+
+    // SOCCERWE
+    versionArea.style.display = "none";
+    typeArea.style.display = "block";
+    countryOrClubArea.style.display = "block";
+
+  }else if(category === ""){
+
+    // すべて
+    versionArea.style.display = "none";
+    typeArea.style.display = "none";
+    countryOrClubArea.style.display = "none";
+
+  }else{
+
+    // その他カテゴリー
+    versionArea.style.display = "block";
+    typeArea.style.display = "none";
+    countryOrClubArea.style.display = "none";
 
   }
 
+  // VERSIONの選択肢を作成
+  const selectedVersion = versionFilter.value;
+
+  versionFilter.innerHTML =
+    '<option value="">VERSIONで絞り込み</option>';
+
+  if(category !== "" && category !== "soccerwe"){
+
+    const versions = [...new Set(
+  allProducts
+    .filter(product =>
+      product.category === category &&
+      (!document.getElementById("modelFilter").value ||
+       product.model === document.getElementById("modelFilter").value)
+    )
+    .map(product => product.version)
+    .filter(Boolean)
+)].sort();
+
+    versions.forEach(version => {
+      const option = document.createElement("option");
+      option.value = version;
+      option.textContent = version;
+      versionFilter.appendChild(option);
+    });
+
+    if(versions.includes(selectedVersion)){
+      versionFilter.value = selectedVersion;
+    }
+  }
+
+  updateModelFilter();
 }
-  document.getElementById("nameInput").value=data.name||"";
- document.getElementById("nameEnInput").value=data.name_en||"";
-document.getElementById("orderSeriesInput").value=data.order_series||""; document.getElementById("versionInput").value=data.version||"";
-  document.getElementById("modelInput").value=data.model||"";
-  document.getElementById("priceInput").value=data.price||"";
-　document.getElementById("averageCostInput").value = data.average_cost ?? "";
-document.getElementById("stockInput").value = data.stock ?? 0;
-  uploadedImageUrl=data.image_url||"";
 
-  const preview=document.getElementById("imagePreview");
-  preview.src=data.image_url||"";
-  preview.style.display=data.image_url ? "block" : "none";
+// カテゴリー変更時
+function handleCategoryChange(){
 
-  window.scrollTo({
-    top:0,
-    behavior:"smooth"
-  });
+  document.getElementById("typeFilter").value = "all";
+  document.getElementById("countryOrClubFilter").value = "";
+  document.getElementById("modelFilter").value = "";
+  document.getElementById("versionFilter").value = "";
 
-  alert("商品情報を読み込みました！");
+  updateCountryOrClubFilter();
+toggleVersionFilter();
+filterStock();
 }
 
-window.addEventListener("load", function(){
+  document
+  .getElementById("categoryFilter")
+  .addEventListener("change", toggleVersionFilter);
 
-  loadModelOptions();
-  loadAdminProducts();
-
+toggleVersionFilter();
   
-const params = new URLSearchParams(window.location.search);
-const productId = params.get("id");
+async function confirmYearEndStock(){
 
-if(productId){
-  editProduct(productId);
+  const button = document.getElementById("confirmYearEndStock");
 
-  params.delete("id");
+  if(!allProducts || allProducts.length === 0){
+    alert("商品データが読み込まれていないか、商品がありません。");
+    return;
+  }
 
-  const query = params.toString();
-  const cleanUrl = window.location.pathname
-    + (query ? "?" + query : "")
-    + window.location.hash;
+  const total = allProducts.reduce((sum, p) => {
+    return sum +
+      Number(p.stock || 0) * Number(p.average_cost || 0);
+  }, 0);
 
-  window.history.replaceState({}, "", cleanUrl);
+  const closingStock = Math.round(total);
+
+  if(!confirm(
+    `2026年末の在庫金額として ¥${closingStock.toLocaleString("ja-JP")} を確定しますか？\n\n確定申告ページの期末在庫高に保存されます。`
+  )){
+    return;
+  }
+
+  button.disabled = true;
+  button.textContent = "保存中...";
+
+  try{
+
+    // 既存の確定申告データを取得
+    const { data: existing, error: fetchError } = await db
+      .from("tax_reports")
+      .select("tax_year,monthly_data,opening_stock,closing_stock")
+      .eq("tax_year", 2026)
+      .maybeSingle();
+
+    if(fetchError) throw fetchError;
+
+    // 既存の月別データ・期首在庫はそのまま維持
+    const payload = {
+      tax_year: 2026,
+      monthly_data: existing?.monthly_data ?? {},
+      opening_stock: existing?.opening_stock ?? 0,
+      closing_stock: closingStock,
+      updated_at: new Date().toISOString()
+    };
+
+    // 2026年のデータを保存
+    const { error: saveError } = await db
+      .from("tax_reports")
+      .upsert(payload, { onConflict: "tax_year" });
+
+    if(saveError) throw saveError;
+
+    alert(
+      `2026年末在庫を ¥${closingStock.toLocaleString("ja-JP")} で確定しました！\n\n確定申告ページを再読み込みすると反映されます。`
+    );
+
+    button.textContent = "2026年末在庫を確定済み";
+
+  }catch(error){
+
+    console.error("年末在庫保存エラー:", error);
+
+    alert(
+      "保存に失敗しました。\n" +
+      (error.message || "エラー内容を確認してください。")
+    );
+
+    button.disabled = false;
+    button.textContent = "2026年末在庫として確定";
+  }
 }
 
+document
+  .getElementById("confirmYearEndStock")
+  .addEventListener("click", confirmYearEndStock);
 
-});
-
-const savedScrollY = sessionStorage.getItem("adminScrollY");
-
-if(savedScrollY !== null){
-  setTimeout(() => {
-    window.scrollTo(0, Number(savedScrollY));
-    sessionStorage.removeItem("adminScrollY");
-  }, 300);
-}
+loadProducts();
 </script>
-  <div class="card">
-  <h2>登録済み商品</h2>
-
-  <select
-    id="modelFilter"
-    onchange="loadAdminProducts(this.value)"
-    style="
-      width:100%;
-      padding:14px;
-      font-size:16px;
-      border:1px solid #ccc;
-      border-radius:8px;
-      background:#fff;
-      margin-bottom:20px;
-    "
-  >
-    <option value="">すべて</option>
-  </select>
-
-  <div id="productList"></div>
-</div>
-</div>
 </body>
 </html>
