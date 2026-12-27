@@ -505,14 +505,49 @@ try{
     document.getElementById("closingStock").value =
       data.closing_stock ?? "";
 
+    
   }else{
-   monthlyData = localMonthlyData;
+
+    monthlyData = localMonthlyData;
+
+    // 前年の期末在庫を取得
+    const previousYear = Number(yearSelect.value) - 1;
+
+    const {
+      data: previousReport,
+      error: previousError
+    } = await db
+      .from("tax_reports")
+      .select("closing_stock")
+      .eq("tax_year", previousYear)
+      .maybeSingle();
+
+    if(previousError){
+      loadingData = false;
+      cloudStatus.textContent =
+        "前年の在庫取得エラー：" + previousError.message;
+      return;
+    }
+
+    // 既存のローカル期首在庫があれば優先
+    const hasLocalOpening =
+      localStock.opening !== undefined &&
+      localStock.opening !== null &&
+      localStock.opening !== "";
+
+    const previousClosing =
+      Number(previousReport?.closing_stock) || 0;
+
     document.getElementById("openingStock").value =
-      localStock.opening ?? "";
+      hasLocalOpening
+        ? localStock.opening
+        : previousClosing;
 
     document.getElementById("closingStock").value =
       localStock.closing ?? "";
+
   }
+
 
   loadingData = false;
   cloudReady = true;
