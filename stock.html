@@ -1060,21 +1060,18 @@ filterStock();
 
 toggleVersionFilter();
   
-async function confirmYearEndStock(){
-
-  // 年末在庫確定処理
+// 年末在庫確定処理
 const currentTaxYear = new Date().getFullYear();
 
 const yearEndButton =
   document.getElementById("confirmYearEndStock");
 
-// ボタンの年度を自動表示
 yearEndButton.textContent =
   `${currentTaxYear}年末在庫として確定`;
 
-  const button =
-    document.getElementById("confirmYearEndStock");
+async function confirmYearEndStock(){
 
+  const button = yearEndButton;
   const taxYear = currentTaxYear;
 
   if(!allProducts || allProducts.length === 0){
@@ -1148,7 +1145,6 @@ yearEndButton.textContent =
   }
 }
 
-// ボタン登録
 yearEndButton.addEventListener(
   "click",
   confirmYearEndStock
