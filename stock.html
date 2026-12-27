@@ -1062,16 +1062,15 @@ toggleVersionFilter();
   
 async function confirmYearEndStock(){
 
-  
+  // 年末在庫確定処理
 const currentTaxYear = new Date().getFullYear();
 
-// 年度を自動表示
 const yearEndButton =
   document.getElementById("confirmYearEndStock");
 
+// ボタンの年度を自動表示
 yearEndButton.textContent =
   `${currentTaxYear}年末在庫として確定`;
-
 
 async function confirmYearEndStock(){
 
@@ -1081,7 +1080,7 @@ async function confirmYearEndStock(){
   const taxYear = currentTaxYear;
 
   if(!allProducts || allProducts.length === 0){
-    alert("商品データが読み込まれていないか、商品がありません。");
+    alert("商品データが読み込まれていません。");
     return;
   }
 
@@ -1094,7 +1093,7 @@ async function confirmYearEndStock(){
   const closingStock = Math.round(total);
 
   if(!confirm(
-    `${taxYear}年末の在庫金額として ¥${closingStock.toLocaleString("ja-JP")} を確定しますか？\n\n確定申告ページの${taxYear}年の期末在庫高に保存されます。`
+    `${taxYear}年末の在庫金額として ¥${closingStock.toLocaleString("ja-JP")} を確定しますか？`
   )){
     return;
   }
@@ -1112,7 +1111,6 @@ async function confirmYearEndStock(){
 
     if(fetchError) throw fetchError;
 
-    // 既存の月別データ・期首在庫を維持
     const payload = {
       tax_year: taxYear,
       monthly_data: existing?.monthly_data ?? {},
@@ -1130,7 +1128,7 @@ async function confirmYearEndStock(){
     if(saveError) throw saveError;
 
     alert(
-      `${taxYear}年末在庫を ¥${closingStock.toLocaleString("ja-JP")} で確定しました！\n\n確定申告ページを再読み込みすると反映されます。`
+      `${taxYear}年末在庫を ¥${closingStock.toLocaleString("ja-JP")} で確定しました！`
     );
 
     button.textContent =
@@ -1152,10 +1150,13 @@ async function confirmYearEndStock(){
   }
 }
 
-document
-  .getElementById("confirmYearEndStock")
-  .addEventListener("click", confirmYearEndStock);
+// ボタン登録
+yearEndButton.addEventListener(
+  "click",
+  confirmYearEndStock
+);
 
+// 商品データ読み込み
 loadProducts();
 </script>
 </body>
